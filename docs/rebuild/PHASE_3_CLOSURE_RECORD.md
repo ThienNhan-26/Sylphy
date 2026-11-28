@@ -173,7 +173,7 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | **OWNER-ACCEPTED AS PASS** for the intended Sylphy usage context; raw scores and observations remain diagnostic evidence, not blockers |
 | P3-A14 | Resource and latency limits recorded | 15-request profile: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tokens/s, llama RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM minimum 19.06 GiB | **OWNER-ACCEPTED AS INITIAL PROFILE** — no numeric SLO, model-load-time, or TTFT threshold required for this Phase 3 acceptance |
 | P3-A15 | Comparative benchmark | Owner directed that model/provider comparison and further model experimentation stop; fixed Gemma 4 Artemis + llama.cpp retained | **OWNER-ACCEPTED SCOPE EXCLUSION** — not represented as a completed comparative benchmark |
-| P3-A16 | Closure report and Owner acceptance | Owner accepted Phase 3 with recorded limitations on 2026-11-29; this closure record is being updated; PR #3 remains open and unmerged | **OWNER ACCEPTANCE RECORDED** — GitHub merge remains a separate action |
+| P3-A16 | Closure report and Owner acceptance | Owner accepted Phase 3 with recorded limitations on 2026-11-29; Closure Record Section 24 and PR #3 description now record the disposition; PR #3 remains open and unmerged | **OWNER ACCEPTANCE RECORDED** — GitHub merge remains a separate action |
 
 ## 5. Windows regression evidence
 
@@ -243,7 +243,7 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 
 ## 8. Remaining limitations and non-waived evidence gaps
 
-1. The 15 fixed-Gemma raw responses have been reviewed, but quality is mixed: 24/30 task adherence, 24/30 Vietnamese language quality, and 27/30 uncertainty handling under the manual rubric. VN-05 is English-only in all attempts; the sample is five synthetic task types with three repeats, not a broad Vietnamese evaluation set.
+1. The 15 fixed-Gemma raw responses have been reviewed and the measured scores are mixed: 24/30 task adherence, 24/30 Vietnamese language quality, and 27/30 uncertainty handling. VN-05 is English-only in all attempts; the sample is five synthetic task types with three repeats, not a broad Vietnamese evaluation set. The Project Owner subsequently accepted the Vietnamese benchmark category as PASS for the intended Sylphy usage context; the raw results remain disclosed.
 2. One 15-request host profile is now recorded: latency/token/resource observations are available, but model-load time, streaming TTFT, sustained multi-run behavior and an agreed numeric service-level threshold are not established.
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
