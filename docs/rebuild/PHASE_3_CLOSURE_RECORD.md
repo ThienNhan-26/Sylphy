@@ -195,3 +195,11 @@ The Phase 3 branch now:
 - retains focused regression tests for both Conversation-generator closure and Cognition-close failure.
 
 **Verification status:** source fix is committed on `phase3/closure-evidence`. The focused startup-cleanup tests and full regression have **not been executed** against the new commit. Do not count these tests as passing until a real run is recorded.
+
+## 13. Terminal outcome on task cancellation (2026-11-29)
+
+Review of the existing lifecycle tests found that `_run_cognition_request()` re-raised task cancellation before writing a terminal `cognition.result`, even though the regression test requires a `CANCELLED` outcome and Brain receipt.
+
+The Phase 3 branch now converts cancellation during request execution into `CognitionStatus.CANCELLED`, releases the acquired resource lease, and proceeds through the normal durable result-publication and receipt path. If lease release also fails, the cancellation status is preserved and the release failure is logged rather than changing the outcome to success or masking cancellation.
+
+**Verification status:** the existing cancellation lifecycle tests cover the terminal result, receipt, and empty in-flight registry. The code change is committed; these tests have **not yet been executed** against the latest commit.
