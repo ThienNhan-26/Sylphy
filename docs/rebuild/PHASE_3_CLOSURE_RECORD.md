@@ -5,7 +5,7 @@
 **Execution handover:** `SYLPHY — MASTER HANDOVER & PHASE 3 ROADMAP`, Version 2.0, 2026-11-26  
 **Baseline:** GitHub `main` after Phase 2 closure, merge commit `a33a829690246a3448cddd85c7dc68854e144348`  
 **Local rebuild:** `D:\CWDI\SYLPHY_CWDI\Sylphy-main` (ZIP extraction; no Git history, remote, refs, or reflog)  
-**Status:** IMPLEMENTATION AND REGRESSION PASS; CLOSURE CANDIDATE; OWNER ACCEPTANCE PENDING
+**Status:** IMPLEMENTATION AND HISTORICAL REGRESSION EVIDENCE RECORDED; FOLLOW-UP VERIFICATION PENDING; OWNER ACCEPTANCE PENDING
 
 ---
 
@@ -156,9 +156,9 @@ These gaps are not silently waived by SD-01.
 
 ## 9. Final disposition
 
-**Implementation and Windows regression: PASS within the inspected scope.**
+**Implementation and historical Windows regression evidence: PASS within the previously inspected scope. Follow-up hardening on 2026-11-29: VERIFICATION PENDING.**
 
-**Phase 3 overall: CLOSURE CANDIDATE — PASS WITH OWNER-APPROVED SCOPE DEVIATION AND RECORDED LIMITATIONS; FINAL OWNER ACCEPTANCE PENDING.**
+**Phase 3 overall: NOT YET CLOSED — follow-up regression verification, remaining acceptance evidence, and explicit Owner acceptance are pending.**
 
 Do not mark Phase 3 unconditionally closed until the Project Owner explicitly accepts this record and the remaining non-waived evidence limitations. This record does not authorize Phase 4.
 
