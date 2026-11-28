@@ -562,3 +562,25 @@ The Owner's status snapshot also showed the metadata-only worker intent for `pha
 This drill verifies a real Windows provider-offline classification and the terminal Brain review path while Entity remains running. It does **not** verify interruption of an inference already in progress: the prior request `cog-b5247291d3afa68cb6b29a75` was ultimately recorded `completed` (20,973 ms), despite the later confirmation that the server was offline. That request is not evidence of interrupted inference.
 
 Live reconnect after restarting the same llama.cpp server, and a real response-truncation drill, remain pending. Do not mark active-inference interruption as passed based on this offline classification.
+
+## 20. Windows live llama.cpp reconnect drill — Owner-supplied evidence (2026-11-29)
+
+**Disposition: PASS for live reconnect and post-reconnect Cognition recovery.** This drill followed the verified provider-offline classification in Section 19.
+
+After the same fixed llama.cpp server and Gemma model were restarted, the Owner created a new synthetic probe in the isolated sandbox. The Entity daemon remained running throughout the offline/reconnect sequence.
+
+| Field | Observed value |
+|---|---|
+| Request ID | `cog-b12b992a95918fa46dc0e078` |
+| Status | `completed` |
+| Accepted as evidence | `true` |
+| Review reason | `accepted as evidence-bounded context; not an execution instruction` |
+| Model | `Gemma-4-E2B-it-Artemis-Q3_K_M.gguf` |
+| elapsed_ms | `27101` |
+| error_code | `null` |
+| Aggregate counters | `requested=4`, `completed=4`, `reviewed=4` |
+| Inflight after completion | empty |
+
+The Owner also confirmed the server's `/v1/models` endpoint became available and returned the expected model identity before creating the reconnect probe. The subsequent Cognition request completed with no provider error and was accepted as evidence.
+
+This verifies that Entity could use the restarted same local llama.cpp endpoint after a previously classified offline condition. It is not a sustained repeated-outage test and does not prove interruption of an inference already in flight.
