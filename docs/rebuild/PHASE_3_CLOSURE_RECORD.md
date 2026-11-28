@@ -200,6 +200,6 @@ The Phase 3 branch now:
 
 Review of the existing lifecycle tests found that `_run_cognition_request()` re-raised task cancellation before writing a terminal `cognition.result`, even though the regression test requires a `CANCELLED` outcome and Brain receipt.
 
-The Phase 3 branch now converts cancellation during request execution into `CognitionStatus.CANCELLED`, releases the acquired resource lease, and proceeds through the normal durable result-publication and receipt path. If lease release also fails, the cancellation status is preserved and the release failure is logged rather than changing the outcome to success or masking cancellation.
+The Phase 3 branch now converts cancellation during request execution into `CognitionStatus.CANCELLED`, releases the acquired resource lease, and proceeds through the normal durable result-publication and receipt path. If lease release raises an ordinary exception, the cancellation status is preserved and the release failure is logged rather than changing the outcome to success or masking cancellation.
 
 **Verification status:** the existing cancellation lifecycle tests cover the terminal result, receipt, and empty in-flight registry. The code change is committed; these tests have **not yet been executed** against the latest commit.
