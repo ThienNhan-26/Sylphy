@@ -755,7 +755,24 @@ class EntitySupervisor:
             )
         finally:
             if leases:
-                await self._resource_arbiter.release(leases)
+                try:
+                    await self._resource_arbiter.release(leases)
+                except Exception as exc:
+                    # A release failure must not erase the durable terminal
+                    # outcome. Mark the request failed rather than reporting
+                    # successful cognition while its resource lease may remain.
+                    logger.exception(
+                        "Could not release cognition resource lease for %s",
+                        request.request_id,
+                    )
+                    outcome = CognitionOutcome(
+                        request_id=request.request_id,
+                        status=CognitionStatus.FAILED,
+                        elapsed_ms=0,
+                        error_code="cognition_resource_release_failed",
+                        error_message=f"{type(exc).__name__}: {exc}"[:500],
+                        model=self._cognition_model_name,
+                    )
 
         if not isinstance(outcome, CognitionOutcome):
             outcome = CognitionOutcome(

@@ -13,8 +13,10 @@ import pytest
 
 from sylphy_entity.contracts.cognition import (
     CognitionFinding,
+    CognitionOperation,
     CognitionOutcome,
     CognitionPayload,
+    CognitionRequest,
     CognitionStatus,
 )
 from sylphy_entity.persistence.database import EntityDatabase
@@ -308,3 +310,48 @@ async def test_brain_rejects_citations_outside_request(tmp_path) -> None:
         assert receipt.summary == ""
     finally:
         await supervisor.shutdown()
+
+@pytest.mark.asyncio
+async def test_resource_release_failure_publishes_failed_terminal_result(tmp_path) -> None:
+    provider = CompletingCognition()
+    supervisor = EntitySupervisor(
+        lock_path=tmp_path / "runtime" / "entity.lock",
+        port=0,
+        tick_interval_seconds=0.03,
+        sandbox_root=None,
+        autonomy_enabled=True,
+        cognition_provider=provider,
+        cognition_model_name="fake-local-model",
+    )
+    await supervisor.start()
+    try:
+        async def fail_release(leases) -> None:
+            raise RuntimeError("simulated resource release failure")
+
+        supervisor._resource_arbiter.release = fail_release
+        request = CognitionRequest(
+            request_id="release-failure-terminal-result",
+            operation=CognitionOperation.SUMMARIZE,
+            purpose="Verify release failure is terminally recorded",
+            context={"test": "release-failure"},
+            source_refs=(),
+            timeout_seconds=2.0,
+        )
+
+        await supervisor._run_cognition_request(request)
+
+        events = [
+            event for event in supervisor._iter_journal_events()
+            if event.event_type == "cognition.result"
+            and event.payload.get("outcome", {}).get("request_id") == request.request_id
+        ]
+        assert len(events) == 1
+        outcome = events[0].payload["outcome"]
+        assert outcome["status"] == "failed"
+        assert outcome["error_code"] == "cognition_resource_release_failed"
+        assert "simulated resource release failure" in outcome["error_message"]
+        assert provider.requests == [request]
+        assert supervisor._cognition_tasks == {}
+    finally:
+        await supervisor.shutdown()
+
