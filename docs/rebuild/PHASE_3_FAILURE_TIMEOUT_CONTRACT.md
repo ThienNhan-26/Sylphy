@@ -16,7 +16,7 @@
 
 | Failure category | Contract / observed behavior | Test evidence | Verification boundary |
 |---|---|---|---|
-| Provider unavailable / connection refused | `MODEL_OFFLINE`; transport failure is not success | `test_offline_server_is_model_offline` and HTTP error-class tests; Windows live drill on 2026-11-29 returned `model_offline/llamacpp_offline`, `accepted_as_evidence=false`, 2,046 ms, with no Cognition task inflight afterward | Adapter transport and live offline-classification PASS; not an active-inference interruption or reconnect test |
+| Provider unavailable / connection refused | `MODEL_OFFLINE`; transport failure is not success | `test_offline_server_is_model_offline` and HTTP error-class tests; Windows live drill on 2026-11-29 returned `model_offline/llamacpp_offline`, `accepted_as_evidence=false`, 2,046 ms, with no Cognition task inflight afterward | Adapter transport and live offline-classification PASS; not itself an active-inference interruption test |
 | Connect/request timeout | Distinct timeout outcome and error code | `test_timeout_is_reported_without_raising`; bounded request timeout is enforced | Adapter transport test; no timed live hardware stress test |
 | Explicit cancellation during provider request | `CANCELLED`; transport task is cancelled and no model result is fabricated | `test_cancel_event_cancels_transport_and_reports_cancelled` | Adapter cancellation test |
 | Supervisor task cancellation | Terminal `CANCELLED` result is journaled; lease cleanup is attempted; Brain receipt is reviewed | `test_cancellation_creates_terminal_cancelled_result_and_receipt`, `test_inflight_registry_is_empty_after_cancelled_task` | Windows lifecycle tests passed |
