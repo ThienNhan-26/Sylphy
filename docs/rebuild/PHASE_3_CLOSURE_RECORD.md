@@ -156,7 +156,7 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | ID | Requirement / area | Evidence | Assessment |
 |---|---|---|---|
 | P3-A01 | Cognition interface remains provider-independent | Existing interface retained; adapter injected at Entity boundary | PASS — documented/code-inspected |
-| P3-A02 | llama.cpp Cognition adapter | `LlamaCppCognition`; 42 Cognition tests passed in the Windows regression | PASS — automated adapter contract; real Gemma call is being characterized separately |
+| P3-A02 | llama.cpp Cognition adapter | `LlamaCppCognition`; 42 Cognition tests passed; fixed-Gemma live direct-adapter calls and failure-output probes recorded in Sections 16–17 and 21 | PASS — automated and demonstrated live adapter behavior, with recorded quality/type caveats |
 | P3-A03 | Brain remains outside provider implementation | Cognition result is evidence/proposal input; Brain/Runtime retain review and authority | PASS — documented tests/audits |
 | P3-A04 | Entity owns lifecycle and persistence | Cognition composed at daemon root and injected into `EntitySupervisor` | PASS — code-inspected |
 | P3-A05 | Gating, freshness, dedupe and metadata-only observation | P3-3 integration audit and runtime tests | PASS — documented/test evidence |
@@ -326,7 +326,7 @@ All 5 verification commands exited with code 0. The runtime and full-suite count
 1. The daemon injected its shared inference semaphore into `LlamaCppConversationGenerator`, but the adapter constructor did not accept the `slot` argument. The adapter now accepts an optional semaphore and uses the injected shared slot; the existing shared-slot integration tests pass.
 2. The lifecycle test asserted the literal phrase `review failed`, while the event loop logs the thrown exception text `simulated review failure`. The assertion now checks the actual exception message, verifying that the failure remains observable without coupling the generic Event Loop logger to Cognition-specific wording.
 
-The successful run is attached in GitHub as artifact `phase3-windows-evidence-46171991157` (14-day retention). This is automated test evidence only; it is not live Gemma inference, Vietnamese task-quality measurement, or GPU/RAM/latency profiling. Those P3 acceptance items remain pending.
+The successful run is attached in GitHub as artifact `phase3-windows-evidence-46171991157` (14-day retention). This is automated test evidence only; it is not live Gemma inference, Vietnamese task-quality measurement, or GPU/RAM/latency profiling. Those separate live results are recorded in Sections 16–21.
 
 After the successful source verification, the PR head advanced to `e50c656d96fa622107d3a24de3b3e3a53786924a`. A GitHub compare from the tested source commit to this PR head shows only documentation updates and removal of the temporary Windows workflow; no source or test file changed after the passing run. The temporary workflow is absent from the current PR branch, and `main` remains at the Phase 2 baseline until the Owner accepts and merges this PR.
 
@@ -394,9 +394,9 @@ These are sampled peaks/minima, not sustained averages. The script's sampling wi
 1. Raw `phase3-cognition-benchmark.json` attached, hashed, inspected and manually scored; see Section 17.
 2. VN-01 through VN-05 manual review across all three attempts complete; mixed quality findings are retained in Section 17.
 3. Entity daemon smoke test complete; see Section 18.
-4. Controlled live server restart/reconnect and live truncation remain outstanding for the remaining P3-5 live acceptance boundary.
+4. Active-inference interruption while the provider request is definitely in progress remains outstanding. Offline classification, reconnect, and adapter-level truncation are now recorded in Sections 19–21.
 
-**Status:** Fixed-model live completion, aggregate resource/latency profile, raw response review, manual quality scoring and daemon E2E are RECORDED. Live failure drills and Owner acceptance remain PENDING.
+**Status:** Fixed-model live completion, aggregate resource/latency profile, raw response review, manual quality scoring, daemon E2E, offline classification, reconnect and adapter-level truncation are RECORDED. Active-inference interruption and Owner acceptance remain PENDING.
 
 
 ## 17. Live Gemma 4 Cognition benchmark — raw response review (2026-11-29)
@@ -466,7 +466,8 @@ No model-load duration or streaming time-to-first-token was captured. The adapte
 - Vietnamese task quality: **MEASURED; mixed result**. VN-05 English-only behavior and VN-03 scope drift are concrete improvement targets.
 - Initial host latency/resource profile: **RECORDED**, with no numeric performance threshold defined.
 - Full Entity daemon request-to-Brain receipt integration: **PASS for the one synthetic Windows probe recorded in Section 18**.
-- Live llama.cpp restart/interruption/reconnect and live truncation drills: **PENDING**.
+- Live provider-offline classification, reconnect and adapter-level truncation: **PASS** (Sections 19–21).
+- Active-inference interruption/recovery: **NOT VERIFIED**.
 - Explicit Project Owner acceptance: **PENDING**.
 
 The raw JSON was inspected from the conversation attachment and hashed above; it has not been copied into the public repository. The closure record retains its aggregate and manual evaluation for PR review.
@@ -525,7 +526,7 @@ This Owner-supplied live evidence verifies the demonstrated path:
 
 The fixed Gemma model identity is present in the completed Cognition receipt, the result was accepted as evidence, the read-only intent succeeded, and there were no remaining in-flight requests or pending feedback at capture time. This is a **PASS for this one synthetic probe and this observed runtime configuration**, not a broad reliability or quality guarantee.
 
-This test does not verify server restart while an inference is active, reconnection after an outage, or a real llama.cpp truncation response. Those live P3-5 cases remain pending and are not inferred from this successful smoke test.
+This test does not itself verify server restart while an inference is active, reconnection after an outage, or a real llama.cpp truncation response. Those separate live drills are recorded in Sections 19–21; active-inference interruption remains unverified.
 
 ## 19. Windows live llama.cpp offline-provider drill — Owner-supplied evidence (2026-11-29)
 
