@@ -526,3 +526,39 @@ This Owner-supplied live evidence verifies the demonstrated path:
 The fixed Gemma model identity is present in the completed Cognition receipt, the result was accepted as evidence, the read-only intent succeeded, and there were no remaining in-flight requests or pending feedback at capture time. This is a **PASS for this one synthetic probe and this observed runtime configuration**, not a broad reliability or quality guarantee.
 
 This test does not verify server restart while an inference is active, reconnection after an outage, or a real llama.cpp truncation response. Those live P3-5 cases remain pending and are not inferred from this successful smoke test.
+
+## 19. Windows live llama.cpp offline-provider drill — Owner-supplied evidence (2026-11-29)
+
+**Disposition: PASS for live provider-offline classification.** This test was performed with the Entity daemon still running and the llama.cpp endpoint confirmed offline.
+
+### 19.1 Server-offline confirmation
+
+- `GET http://127.0.0.1:9931/v1/models` failed with `Unable to connect to the remote server`.
+- `Get-NetTCPConnection -LocalPort 9931 -State Listen` returned no listener.
+- Entity health remained running on `127.0.0.1:8765`.
+
+### 19.2 Cognition result while provider offline
+
+| Field | Observed value |
+|---|---|
+| Request ID | `cog-6b6d1c03a185221e7c9502d6` |
+| Status | `model_offline` |
+| Error code | `llamacpp_offline` |
+| Accepted as evidence | `false` |
+| Review reason | `provider outcome: model_offline` |
+| Model identity | `Gemma-4-E2B-it-Artemis-Q3_K_M.gguf` |
+| elapsed_ms | `2046` |
+| Aggregate counters after this request | `requested=3`, `completed=3`, `reviewed=3` |
+| Cognition inflight | empty |
+
+The outcome is correctly non-evidence: the unavailable provider was not represented as a successful Cognition result. The request was terminally reviewed and no Cognition task remained in flight.
+
+### 19.3 Autonomy boundary
+
+The Owner's status snapshot also showed the metadata-only worker intent for `phase3-offline-probe.txt` as `succeeded` with capability `inspect_file_metadata`. This is a separate execution outcome: the filesystem metadata inspection succeeded while the subsequent provider call failed. It must not be interpreted as Cognition success.
+
+### 19.4 Verification boundary
+
+This drill verifies a real Windows provider-offline classification and the terminal Brain review path while Entity remains running. It does **not** verify interruption of an inference already in progress: the prior request `cog-b5247291d3afa68cb6b29a75` was ultimately recorded `completed` (20,973 ms), despite the later confirmation that the server was offline. That request is not evidence of interrupted inference.
+
+Live reconnect after restarting the same llama.cpp server, and a real response-truncation drill, remain pending. Do not mark active-inference interruption as passed based on this offline classification.
