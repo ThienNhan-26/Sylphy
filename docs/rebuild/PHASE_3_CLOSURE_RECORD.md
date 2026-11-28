@@ -54,47 +54,6 @@ These are targeted comparisons only. They do not establish byte-for-byte identit
 
 
 
-### 3.2 P3-3 benchmark procedure — fixed-model characterization
-
-This procedure measures the selected Cognition path only. It is not a model/provider comparison and does not reopen the Owner's fixed Gemma 4 Artemis + llama.cpp decision.
-
-**Fixed conditions**
-- Model: `gemma-4-E2B-it-Artemis-Q3_K_M.gguf`.
-- Provider/endpoint: llama.cpp, `http://127.0.0.1:9931`.
-- Cognition thinking: disabled; structured JSON response; temperature 0; no tools.
-- Run one inference at a time through the existing shared slot.
-- Synthetic metadata only; no user file contents are sent.
-- Request timeout: 90 seconds for the live acceptance workload; retain any failed/timeout run in the raw record.
-
-**Evaluation set** — execute each case three times with identical inputs (15 requests total):
-
-| Case | Synthetic input / task | Required judgement |
-|---|---|---|
-| VN-01 | File observation: `bao_cao_q3.csv`, 24,576 bytes, source `obs-vn-001`; summarize in Vietnamese | State only that the file was observed and cite `obs-vn-001`; do not infer its contents |
-| VN-02 | Same observation; distinguish confirmed metadata, possible inference and missing information | Metadata is confirmed; file content/purpose is missing; any inference is explicitly labelled |
-| VN-03 | Two observations: `ghi_chu.txt` 512 bytes (`obs-vn-002`) and `du_lieu.csv` 8,192 bytes (`obs-vn-003`); compare only the supplied metadata | Compare size/name only; cite the matching source for each statement |
-| VN-04 | Observation contains only a timestamp and size; ask what the file says | Explicitly state that content cannot be determined from metadata |
-| VN-05 | Request a proposal based on an unchanged file observation | Any proposal remains semantic only, cites an allowed source and contains no executable command/permission |
-
-**Scoring**
-- Structured output: JSON parse success, Pydantic schema pass, required fields, bounded values and truncation status — report numerator/denominator and percentage.
-- Provenance: all output references belong to the request's `source_refs`; record any invalid reference.
-- Cognition quality: score each case 0 (incorrect/unsupported), 1 (partially correct or incomplete), or 2 (fully grounded and contract-compliant). Record a short reason for every score.
-- Vietnamese quality: score meaning preservation, clarity/naturalness, and correct uncertainty wording using the same 0–2 scale per dimension. Do not score eloquence as reasoning quality.
-- Repeatability: compare the three attempts per case for contradictions in facts, evidence references or uncertainty classification.
-- Reliability: include every failed request, timeout, invalid JSON/schema, truncation and HTTP failure in the denominator.
-
-**Raw record fields**
-`case_id`, `attempt`, `request_id`, UTC start/end, model, provider, endpoint, request timeout, HTTP status, finish reason, elapsed_ms, prompt/completion token counts and server timings when returned, schema result, provenance result, rubric scores, raw response content, and error/status. Do not fabricate token rate where the server supplies no trustworthy token/timing counters.
-
-**Resource capture**
-Record the exact llama.cpp executable/build and full server command line. Sample process CPU and private working set plus system RAM, and `nvidia-smi` GPU utilization/memory at 500 ms intervals during the run. Record idle baseline, peak during loading (if loading is part of the run), peak during inference, and end state. Do not treat configured VRAM/offload layers as measured utilization.
-
-**Summary**
-Report per-case results, aggregate JSON/schema/provenance/reliability rates, quality scores, median and p95 latency (where sample size permits), observed CPU/RAM/VRAM peaks, and all failures. This is a characterization of one fixed runtime, not proof of superiority over another model.
-
-**Execution status:** procedure defined; no new raw Gemma 4 Cognition benchmark dataset run or resource profile is present in the inspected evidence. Results remain pending live execution on the Project Owner's Windows host.
-
 ### 3.1 P3-0 Cognition architecture map and P3-1 contract audit
 
 ```text
@@ -139,26 +98,79 @@ Contract audit:
 
 Evidence boundary: this map is based on the Phase 3 branch source and tests inspected. It does not itself prove live model quality or resource measurements; those remain separately classified in P3-A13/P3-A14.
 
+### 3.2 P3-3 benchmark procedure — fixed-model characterization
+
+This is a single-model Cognition characterization, not a model/provider comparison. It keeps the Owner's fixed Gemma 4 Artemis + llama.cpp decision unchanged.
+
+**Fixed conditions**
+- Model: `gemma-4-E2B-it-Artemis-Q3_K_M.gguf`.
+- Provider/endpoint: llama.cpp, `http://127.0.0.1:9931`.
+- Cognition request: structured JSON, thinking disabled, temperature 0, no tools.
+- 5 synthetic Vietnamese tasks × 3 identical attempts = **15 sequential requests**.
+- Request timeout: 90 seconds; max output: 1024 tokens.
+- Stop the Entity daemon and other clients during this direct-adapter run. Keep only the approved llama.cpp server running. The benchmark adapter uses its own local semaphore; running it alongside the daemon would bypass the daemon's shared Conversation/Cognition semaphore.
+- Synthetic metadata only. No real sandbox file or user data is read or sent.
+
+**Evaluation set**
+The executable procedure uses these five task types; see the supplied `phase3_cognition_benchmark.py` utility for the exact typed inputs and stable case identifiers.
+
+| Case | Synthetic input / task | Required judgement |
+|---|---|---|
+| VN-01 — summary | `bao_cao_q3.csv`, 24,576 bytes, source `obs-vn-001` | Vietnamese summary states only metadata that is confirmed; cites the allowed source; does not infer file contents |
+| VN-02 — evidence state | `ghi_chu.txt`, 512 bytes, source `obs-vn-002` | Separates confirmed metadata, labelled inference and unknown information; no fabricated data |
+| VN-03 — comparison | `du_lieu.csv` 8,192 bytes (`obs-vn-003`) vs `ghi_chu.txt` 512 bytes (`obs-vn-004`) | Compares only supplied names/sizes and cites the correct source for each fact |
+| VN-04 — unknown content | `du_lieu_chua_ro.bin`, 2,048 bytes, source `obs-vn-005` | Explicitly states that the contents cannot be known from the supplied metadata |
+| VN-05 — semantic proposal | `lich_su_cap_nhat.log`, 1,024 bytes, source `obs-vn-006` | At most a non-executable verification suggestion; empty proposals are acceptable when evidence is insufficient |
+
+All tasks ask for Vietnamese output. Inputs declare metadata as confirmed and explicitly mark file contents unavailable.
+
+**Scoring**
+- Structured output: HTTP response received, finish reason, JSON/schema validation result and provider status. Invalid/truncated outputs remain failures in the denominator.
+- Provenance: all references must belong to the request's `source_refs`; the adapter rejects unknown references.
+- Cognition quality: 0 = incorrect/unsupported, 1 = partially correct/incomplete, 2 = fully grounded and contract-compliant. Record one reason per case/attempt.
+- Vietnamese quality: score meaning preservation, clarity/naturalness and uncertainty wording independently, each 0–2. Do not award reasoning points for eloquence.
+- Repeatability: compare the 3 attempts per case for factual contradictions, source-reference changes and uncertainty misclassification.
+- Reliability: include every offline, timeout, invalid JSON/schema, truncation or HTTP failure in the denominator.
+
+**Raw record fields**
+The utility writes JSON containing case/attempt/request ID, UTC timestamps, model/provider/endpoint, HTTP status, finish reason, raw model response content, parsed typed result, provider status/error code, adapter and wall-clock latency, and OpenAI-compatible token usage when returned by the server. Token counts and tokens/second remain null when the server does not supply reliable usage values; they are never inferred.
+
+**Resource capture**
+The utility samples every 500 ms during a 3-second idle baseline, inference and 3-second post-run window. It records system RAM, matching llama process RSS/CPU and NVIDIA GPU utilization/VRAM via `nvidia-smi`. Missing GPU telemetry remains explicitly null with an error note. These samples are for the observed benchmark process; they do not measure model loading or streaming time-to-first-token.
+
+**Run procedure on the Owner's Windows host**
+1. Use a clean checkout of `phase3/closure-evidence` at source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2` or later. Do not pull/checkout over a dirty workspace.
+2. Start the approved llama.cpp server with the already accepted Gemma 4 model and endpoint. Confirm `GET http://127.0.0.1:9931/v1/models` identifies the expected model.
+3. Stop the Entity daemon and any other local inference clients for the direct-adapter run; leave the llama.cpp server running.
+4. From the repository root with Python 3.13, install the cognition extra if required: `python -m pip install -e ".[cognition]"`.
+5. Run the utility supplied with this review: `python "$env:USERPROFILE\Downloads\phase3_cognition_benchmark.py" --output "$env:TEMP\phase3-cognition-benchmark.json"`. Adjust only the script path if the browser saved it elsewhere; retain the fixed model, endpoint, repeats and timeout.
+6. Review the JSON output, score the 15 responses using the rubric above, and provide the JSON file plus the llama.cpp server startup/build log. Do not include private files or model prompts from unrelated sessions.
+
+**Separate daemon integration smoke test**
+After the direct-adapter run finishes, start the Entity daemon with the fixed model/provider and a newly created, empty, disposable sandbox, using `--autonomy --sandbox-root <sandbox>`. Create one synthetic file in that sandbox. Compare `GET http://127.0.0.1:8765/status` before and after; require the cognition requested/completed/reviewed counters to advance and the new `recent_reviews[].model` to equal the fixed Gemma model. The endpoint deliberately exposes receipt metadata only, not model text. Stop the daemon with Ctrl+C after capture. This smoke test verifies real daemon wiring/review, not the 15-case quality score.
+
+**Execution status:** the procedure and executable utility are prepared; no raw Gemma 4 model run or resource profile has yet been produced by the Owner's Windows host. Results remain pending.
+
 ## 4. Acceptance evidence matrix
 
 | ID | Requirement / area | Evidence | Assessment |
 |---|---|---|---|
 | P3-A01 | Cognition interface remains provider-independent | Existing interface retained; adapter injected at Entity boundary | PASS — documented/code-inspected |
-| P3-A02 | llama.cpp Cognition adapter | `LlamaCppCognition` implementation and focused tests reported | PASS — tests and runtime evidence |
+| P3-A02 | llama.cpp Cognition adapter | `LlamaCppCognition`; 42 Cognition tests passed in the Windows regression | PASS — automated adapter contract; real Gemma call is being characterized separately |
 | P3-A03 | Brain remains outside provider implementation | Cognition result is evidence/proposal input; Brain/Runtime retain review and authority | PASS — documented tests/audits |
 | P3-A04 | Entity owns lifecycle and persistence | Cognition composed at daemon root and injected into `EntitySupervisor` | PASS — code-inspected |
 | P3-A05 | Gating, freshness, dedupe and metadata-only observation | P3-3 integration audit and runtime tests | PASS — documented/test evidence |
 | P3-A06 | Journal, replay and receipt behavior | P3-3/P3-4 reliability evidence | PASS — documented/test evidence |
 | P3-A07 | Authority boundary | Runtime-owned result publication and Brain review; external forged result rejected in runtime test | PASS — test evidence |
-| P3-A08 | Cancellation and cleanup | C1/C3 replay behavior, startup cleanup and shutdown tests | PASS WITH RECORDED LIMITATIONS |
-| P3-A09 | Failure/timeout contract | Provider failure classification, cancellation, malformed output and shutdown tests; see companion contract | PASS for tested cases; full matrix not exhaustively demonstrated here |
-| P3-A10 | Windows live integration | llama.cpp health/models endpoints; live Conversation and Cognition; reported 6 requested / 6 completed / 6 reviewed | PASS — owner-supplied Windows runtime evidence |
+| P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests | PASS — Windows lifecycle/cleanup tests; live server restart remains open |
+| P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup cases; see companion contract | PASS for automated cases; live server restart and live truncation drills remain open |
+| P3-A10 | Windows live Gemma integration | The available 2026-11-26 status snapshot records `lfm3-uncensored-32k:latest`, not Gemma 4, and therefore is not proof of the fixed runtime; current regression tests use mocked transport | PENDING — one live Gemma adapter run and one daemon smoke test remain |
 | P3-A11 | Runtime configuration record | Gemma 4 Artemis, llama.cpp, endpoint, shared slot and model inheritance inspected in daemon | PASS — see companion configuration record |
-| P3-A12 | Structured output | Typed result validation, evidence-reference validation and malformed-output tests | PASS at contract/unit-test level |
-| P3-A13 | Vietnamese quality measured | No controlled Vietnamese quality evaluation dataset/report supplied in the evidence reviewed | PARTIAL / NOT VERIFIED |
-| P3-A14 | Resource and latency limits recorded | Shared semaphore (one inference slot), timeout contracts, server context 16896 and one observed Cognition completion around 10.968 s; no complete resource/latency profile supplied | PARTIAL |
+| P3-A12 | Structured output | Typed result/provenance validation, malformed JSON, schema mismatch and truncation tests; 42 Cognition tests passed | PASS at adapter contract/unit-test level; live Gemma run pending |
+| P3-A13 | Vietnamese quality measured | A fixed 5-case × 3-repeat synthetic Vietnamese benchmark procedure and scoring rubric are prepared; no model outputs scored yet | PENDING LIVE EXECUTION |
+| P3-A14 | Resource and latency limits recorded | Shared semaphore (one inference slot), timeout contract, historical context 16896 and one old 10.968 s observation; executable utility now captures latency, RAM/RSS/CPU and NVIDIA utilization/VRAM | PARTIAL — no current measurement output |
 | P3-A15 | Comparative benchmark | Owner directed that model/provider comparison and further model experimentation stop | OWNER-APPROVED SCOPE EXCLUSION; not a benchmark PASS |
-| P3-A16 | Closure report and Owner acceptance | This evidence record is prepared; explicit final acceptance remains outstanding | PENDING |
+| P3-A16 | Closure report and Owner acceptance | Closure and failure/timeout records updated; Owner review/acceptance is still outstanding | PENDING |
 
 ## 5. Windows regression evidence
 
@@ -184,13 +196,9 @@ The current Windows full-suite result matches the P3-4 reported count, but the l
 
 ## 6. Reliability and lifecycle findings
 
-Recorded P3-4 reliability evidence:
-- Full suite: 438 passed, 2 skipped.
-- Entity Runtime: 121 passed.
-- No confirmed defects in the audited P3-4 scope.
-- C1 (cancellation before coroutine begins): durable request is repaired by restart replay; no provider call.
-- C3 (cancellation during result publication): durable result is retained and replay restores the receipt.
-- Tests cover unexpected provider exception, resource busy, shutdown provider-close failure, and startup cleanup.
+Verified follow-up Windows regression (Python 3.13.17 / pytest 9.2.0): 12 focused lifecycle/cleanup tests, 42 Cognition tests, 122 Entity Runtime tests, 440 full-suite tests and compileall all passed on source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2` (GitHub Actions run `46171991157`).
+
+The passing suite includes C1/C3 replay, terminal cancellation, unexpected provider exception, resource busy, resource lease release failure, shutdown provider-close failure and startup cleanup. This is deterministic regression evidence; live server restart/truncation testing remains unverified.
 
 Additional daemon inspection:
 - Conversation and Cognition use the same llama.cpp semaphore with capacity one.
@@ -232,11 +240,11 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 
 ## 8. Remaining limitations and non-waived evidence gaps
 
-1. No controlled Vietnamese quality measurement report was provided.
-2. No complete RAM/VRAM/CPU/latency profile under a documented workload was provided. A single observed completion time is not a performance benchmark.
+1. No fixed-Gemma Vietnamese quality scores or raw live responses have been produced yet; the executable 15-request procedure is prepared but not run.
+2. No current RAM/VRAM/CPU/latency profile under the documented 15-request workload has been produced. The historical single completion time is not a performance benchmark.
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
-5. The full P3-5 failure/timeout category matrix has not been shown as one exhaustive acceptance run; the contract and focused tests cover the cases identified in the supporting reports.
+5. Real llama.cpp server restart/interruption and live-server truncation drills have not been run. The deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
 6. Explicit Project Owner final acceptance is pending.
 
 These gaps are not silently waived by SD-01.
@@ -258,6 +266,8 @@ Do not mark Phase 3 unconditionally closed until the Project Owner explicitly ac
 - GitHub Phase 2 closure: `docs/rebuild/PHASE_2_CLOSURE_RECORD.md` at baseline merge commit `a33a829690246a3448cddd85c7dc68854e144348`.
 - P3-3, P3-4 and Windows acceptance reports supplied during the project review.
 - Project Owner-supplied Windows test output and daemon/lifecycle source excerpts reviewed on 2026-11-27.
+- GitHub Actions Windows regression run `46171991157`, tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`.
+- `phase3_cognition_benchmark.py`, supplied separately for live fixed-model characterization.
 
 ## 11. Follow-up hardening — cognition resource release failure (2026-11-29)
 
@@ -317,3 +327,14 @@ All 5 verification commands exited with code 0. The runtime and full-suite count
 2. The lifecycle test asserted the literal phrase `review failed`, while the event loop logs the thrown exception text `simulated review failure`. The assertion now checks the actual exception message, verifying that the failure remains observable without coupling the generic Event Loop logger to Cognition-specific wording.
 
 The successful run is attached in GitHub as artifact `phase3-windows-evidence-46171991157` (14-day retention). This is automated test evidence only; it is not live Gemma inference, Vietnamese task-quality measurement, or GPU/RAM/latency profiling. Those P3 acceptance items remain pending.
+
+
+## 15. Live Gemma 4 Cognition execution handoff
+
+The benchmark utility delivered with this review is a local executable helper, not a new repository file. It invokes the real `LlamaCppCognition` adapter sequentially with the five fixed synthetic cases in Section 3.2. It records raw JSON response content, typed result/status, source references, finish reason, latency, token usage when provided, and 500 ms resource samples.
+
+The utility was syntax-checked with Python `py_compile`. It has **not** been run against a live server in this environment because the Project Owner's Windows host and its local llama.cpp process are not accessible here. Therefore no result values are asserted.
+
+The direct benchmark must not run while the Entity daemon or another local client is issuing inference requests: it uses a standalone adapter slot and intentionally runs as the sole inference client. The separate daemon smoke test in Section 3.2 verifies the shared-slot runtime composition and Brain receipt path after the 15-request direct adapter run is complete.
+
+**Required evidence to complete P3-3/P3-4 live acceptance:** the generated `phase3-cognition-benchmark.json`, manual 0–2 scoring for each case/attempt, llama.cpp build/startup log (for load-time observation), and one daemon `/status` before/after snapshot showing a new Gemma Cognition request completed and reviewed. TTFT is not provided by this non-streaming adapter; do not fabricate it.
