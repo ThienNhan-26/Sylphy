@@ -23,7 +23,7 @@
 | Malformed JSON / empty content / invalid response envelope | `INVALID_OUTPUT`; no accepted result | `test_malformed_json_is_invalid_output`, `test_empty_content_is_rejected`, `test_missing_choices_is_rejected` | Adapter response tests |
 | Schema mismatch / unknown evidence reference | `INVALID_OUTPUT`; Pydantic and provenance gates reject payload | `test_schema_mismatch_is_rejected`, `test_unknown_evidence_reference_is_rejected`, `test_non_empty_summary_without_provenance_is_rejected` | Adapter response tests |
 | Output truncation | `finish_reason=length` maps to `INVALID_OUTPUT/output_truncated` | `test_truncated_output_is_rejected` | Adapter response test; no live-model truncation stress case |
-| Model server restart / inference process interruption | Pending requests must remain recoverable and must not be misreported as successful | The prior live request completed before/while server shutdown was confirmed; a separate request made while server was offline was correctly classified `MODEL_OFFLINE` | **Active-inference interruption and recovery not verified live**; the live offline-classification path is verified separately |
+| Model server restart / inference process interruption | Pending requests must remain recoverable and must not be misreported as successful | A request made while the server was offline was correctly classified `MODEL_OFFLINE`; after restarting the same server/model, a new request completed and was reviewed as evidence | **Live offline classification and reconnect PASS**; interruption of a request already in active inference remains unverified |
 | Resource unavailable | `FAILED/cognition_resource_busy`; provider is not invoked while lease is owned | `test_t6_resource_busy_is_classified_without_provider_invocation` | Windows Entity Runtime test passed |
 | Unexpected provider exception | `FAILED/runtime_cognition_failure`; failure is logged and reviewed as non-evidence | `test_t5_unexpected_provider_exception_is_classified_runtime_cognition_failure` | Windows Entity Runtime test passed |
 | Resource lease release failure | `FAILED/cognition_resource_release_failed`; a provider completion is not represented as accepted completion | `test_resource_release_failure_publishes_failed_terminal_result` | Windows lifecycle test passed |
@@ -71,9 +71,9 @@ The run used mocked HTTP transports for adapter unit tests and deterministic fak
 
 This contract is implemented and its focused automated cases passed. The following remain outside the demonstrated Windows regression run:
 
-1. Restarting the actual llama.cpp server while an inference is active, and verifying the resulting outcome/recovery on the fixed Gemma model. One request was attempted during the shutdown window but ended `completed`; do not count it as interruption evidence.
+1. Restarting/interruption of a llama.cpp request while inference is definitely active, and verifying the terminal outcome/recovery. One earlier request completed during the shutdown window; it is not interruption evidence.
 2. Forcing a real server response truncation under controlled token limits.
-3. Live reconnect after restarting the same llama.cpp server. A live offline classification has passed (`model_offline/llamacpp_offline`, not accepted as evidence).
-4. A real Gemma Cognition workload with measured Vietnamese quality and resource/latency profile (characterization and daemon E2E evidence are now recorded in the closure record; quality remains mixed).
+3. The separate live offline classification (`model_offline/llamacpp_offline`, not accepted as evidence) and reconnect after restarting the same llama.cpp server have both passed; see closure Sections 19–20.
+4. Vietnamese quality remains mixed; live characterization and daemon E2E evidence are recorded in the closure record.
 
 These are live acceptance gaps, not reasons to claim the unit-tested failure mapping failed. No new retry mechanism, fallback provider, or recovery machinery is added by this contract.
