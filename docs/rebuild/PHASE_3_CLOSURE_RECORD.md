@@ -335,16 +335,16 @@ After the successful source verification, the PR head advanced to `e50c656d96fa6
 
 The benchmark utility delivered with this review is a local executable helper, not a new repository file. It invokes the real `LlamaCppCognition` adapter sequentially with the five fixed synthetic cases in Section 3.2. It records raw JSON response content, typed result/status, source references, finish reason, latency, token usage when provided, and 500 ms resource samples.
 
-The utility was syntax-checked with Python `py_compile`. It has **not** been run against a live server in this environment because the Project Owner's Windows host and its local llama.cpp process are not accessible here. Therefore no result values are asserted.
+The utility was syntax-checked with Python `py_compile` and subsequently run by the Project Owner against the fixed live Gemma/llama.cpp server. Raw outputs, manual scores, and host resource profile are recorded in Sections 16–17.
 
-The direct benchmark must not run while the Entity daemon or another local client is issuing inference requests: it uses a standalone adapter slot and intentionally runs as the sole inference client. The separate daemon smoke test in Section 3.2 verifies the shared-slot runtime composition and Brain receipt path after the 15-request direct adapter run is complete.
+The direct benchmark must not run while the Entity daemon or another local client is issuing inference requests: it uses a standalone adapter slot and intentionally runs as the sole inference client. The separate daemon smoke test subsequently verified the shared-slot runtime composition and Brain receipt path; see Section 18.
 
-**Required evidence to complete P3-3/P3-4 live acceptance:** the generated `phase3-cognition-benchmark.json`, manual 0–2 scoring for each case/attempt, llama.cpp build/startup log (for load-time observation), and one daemon `/status` before/after snapshot showing a new Gemma Cognition request completed and reviewed. TTFT is not provided by this non-streaming adapter; do not fabricate it.
+**Evidence received:** `phase3-cognition-benchmark.json`, manual 0–2 scoring for each case/attempt, and daemon `/health` plus `/status` proving one new Gemma Cognition request completed and was reviewed. A llama.cpp startup/build log sufficient to establish model-load duration was not included. TTFT is not provided by this non-streaming adapter; do not fabricate it.
 
 
 ## 16. Live fixed-model Cognition benchmark — Owner-reported aggregate (2026-11-29)
 
-The Project Owner ran the supplied `phase3_cognition_benchmark.py` on the Windows host after starting the local llama.cpp server and supplied the following aggregate output in chat. The raw `phase3-cognition-benchmark.json` file has not yet been attached for independent per-request inspection; this section therefore records the supplied summary, not a re-analysis of raw responses.
+The Project Owner ran the supplied `phase3_cognition_benchmark.py` on the Windows host after starting the local llama.cpp server. The raw JSON was subsequently attached and inspected; its SHA-256 and per-request findings are recorded in Section 17. This section retains the aggregate metrics.
 
 **Request completion**
 - Requests: **15**
@@ -387,16 +387,16 @@ These are sampled peaks/minima, not sustained averages. The script's sampling wi
 **Interpretation**
 - The live fixed-model adapter path completed all 15 requests without a reported provider/transport failure.
 - The run provides initial latency, token-usage and resource characterization for the Owner's Windows host.
-- Completion success does not establish factual correctness, provenance correctness, schema quality per individual response, Vietnamese naturalness, or repeatability. Those require inspection of all raw responses against the Section 3.2 rubric.
+- The 15-response manual review and quality scores are recorded in Section 17; completion success alone is not treated as proof of response quality.
 - No hardware limit or service-level latency target was specified in the Master Plan; the measured values are recorded as observations, not pass/fail thresholds.
 
-**Evidence still required**
-1. Attach `phase3-cognition-benchmark.json` so the 15 raw requests/responses, schema/provenance results, timestamps, and resource samples can be inspected and scored.
-2. Score VN-01 through VN-05 across all three attempts using the Section 3.2 rubric, including factual grounding, allowed source references, uncertainty handling and Vietnamese quality.
-3. The Entity daemon smoke test is complete; see Section 18.
-4. Record a controlled live server restart/interruption test and live truncation case if required for full P3-5 live acceptance.
+**Evidence status**
+1. Raw `phase3-cognition-benchmark.json` attached, hashed, inspected and manually scored; see Section 17.
+2. VN-01 through VN-05 manual review across all three attempts complete; mixed quality findings are retained in Section 17.
+3. Entity daemon smoke test complete; see Section 18.
+4. Controlled live server restart/reconnect and live truncation remain outstanding for the remaining P3-5 live acceptance boundary.
 
-**Status:** Live request completion and aggregate resource/latency observations RECORDED. Per-response quality scoring, daemon E2E review evidence and remaining live failure drills are PENDING.
+**Status:** Fixed-model live completion, aggregate resource/latency profile, raw response review, manual quality scoring and daemon E2E are RECORDED. Live failure drills and Owner acceptance remain PENDING.
 
 
 ## 17. Live Gemma 4 Cognition benchmark — raw response review (2026-11-29)
@@ -465,8 +465,8 @@ No model-load duration or streaming time-to-first-token was captured. The adapte
 - Typed response/provenance gate: **PASS (15/15)**, with the VN-04 raw numeric-string coercion caveat.
 - Vietnamese task quality: **MEASURED; mixed result**. VN-05 English-only behavior and VN-03 scope drift are concrete improvement targets.
 - Initial host latency/resource profile: **RECORDED**, with no numeric performance threshold defined.
-- Full Entity daemon request-to-Brain receipt integration: **PENDING**.
-- Live llama.cpp restart/interruption and live truncation drills: **PENDING**.
+- Full Entity daemon request-to-Brain receipt integration: **PASS for the one synthetic Windows probe recorded in Section 18**.
+- Live llama.cpp restart/interruption/reconnect and live truncation drills: **PENDING**.
 - Explicit Project Owner acceptance: **PENDING**.
 
 The raw JSON was inspected from the conversation attachment and hashed above; it has not been copied into the public repository. The closure record retains its aggregate and manual evaluation for PR review.
