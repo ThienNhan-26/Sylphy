@@ -41,20 +41,23 @@ Ollama can only be selected explicitly through the legacy provider option; it is
 
 ## 4. Resource and performance evidence
 
-Known evidence:
+Known configuration/evidence:
 - Shared local inference concurrency: one request at a time.
 - llama.cpp server endpoint: loopback `127.0.0.1:9931`.
-- Live server context reported: 16896.
-- One live Cognition completion was observed at approximately 10,968 ms.
+- Live server context was historically reported as 16896; this must be rechecked for the live benchmark.
+- A historical single completion observation around 10,968 ms exists, but the inspected records do not reliably tie that value to the fixed Gemma 4 Cognition path. Do not use it as Gemma latency or as a performance limit.
+- The available 2026-11-26 Cognition status snapshot contains historical `lfm3-uncensored-32k:latest` outcomes and shows Cognition disabled at the instant captured. It is not live acceptance evidence for Gemma 4 Artemis.
 
-Not established by the evidence reviewed:
+Not established yet for the fixed Gemma 4 runtime:
 - sustained tokens/second;
-- peak RAM/VRAM/CPU utilization;
-- latency distribution across repeated representative requests;
+- model load time and streaming time-to-first-token;
+- peak llama process RSS/CPU and system RAM availability under a controlled workload;
+- NVIDIA GPU utilization/VRAM profile;
+- repeated latency distribution across representative Vietnamese tasks;
 - performance under concurrent non-LLM workload.
 
-The single observed completion time is an observation, not a benchmark or a guaranteed latency limit.
+The separate benchmark utility and run procedure are described in `PHASE_3_CLOSURE_RECORD.md`. The utility samples system RAM, llama process RSS/CPU and `nvidia-smi` every 500 ms; records latency and token usage when returned by the server; and deliberately leaves unavailable metrics null. It must be run with the Entity daemon and other inference clients stopped so that its standalone adapter slot cannot bypass the runtime's shared semaphore.
 
 ## 5. Configuration truthfulness
 
-No claim is made that every Gemma capability, Vietnamese quality target, or hardware utilization threshold has been benchmarked. Model/provider comparison was excluded by Owner direction.
+No claim is made that every Gemma capability, Vietnamese quality target, or hardware utilization threshold has been benchmarked. Model/provider comparison was excluded by Owner direction. Live fixed-Gemma Cognition characterization and the daemon review smoke test remain pending.
