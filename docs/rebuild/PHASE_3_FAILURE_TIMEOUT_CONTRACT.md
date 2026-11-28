@@ -18,7 +18,7 @@
 |---|---|---|
 | Provider unavailable / connection refused | Provider failure is represented as a failed outcome rather than successful cognition | Focused adapter tests/reports; exact complete matrix not reproduced here |
 | Request timeout | Bounded request timeout; timeout has a distinct status | Adapter implementation/tests reported |
-| Request cancellation | Cancellation is represented distinctly; task cancellation during provider execution is preserved | Focused tests and P3-4 reliability report |
+| Request cancellation | Task cancellation during inference becomes a terminal `CANCELLED` outcome; lease cleanup is attempted and the result follows the durable publication/receipt path | Lifecycle tests present; execution against latest commit pending |
 | Malformed JSON | Invalid output, not success | Focused tests |
 | Structured schema mismatch | Invalid output; typed validation rejects invalid payload | Focused tests |
 | Unknown evidence reference | Rejected as invalid output | Focused tests |
