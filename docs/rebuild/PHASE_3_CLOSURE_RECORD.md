@@ -340,3 +340,60 @@ The utility was syntax-checked with Python `py_compile`. It has **not** been run
 The direct benchmark must not run while the Entity daemon or another local client is issuing inference requests: it uses a standalone adapter slot and intentionally runs as the sole inference client. The separate daemon smoke test in Section 3.2 verifies the shared-slot runtime composition and Brain receipt path after the 15-request direct adapter run is complete.
 
 **Required evidence to complete P3-3/P3-4 live acceptance:** the generated `phase3-cognition-benchmark.json`, manual 0–2 scoring for each case/attempt, llama.cpp build/startup log (for load-time observation), and one daemon `/status` before/after snapshot showing a new Gemma Cognition request completed and reviewed. TTFT is not provided by this non-streaming adapter; do not fabricate it.
+
+
+## 16. Live fixed-model Cognition benchmark — Owner-reported aggregate (2026-11-29)
+
+The Project Owner ran the supplied `phase3_cognition_benchmark.py` on the Windows host after starting the local llama.cpp server and supplied the following aggregate output in chat. The raw `phase3-cognition-benchmark.json` file has not yet been attached for independent per-request inspection; this section therefore records the supplied summary, not a re-analysis of raw responses.
+
+**Request completion**
+- Requests: **15**
+- Completed: **15**
+- Completion rate: **100%**
+- Status counts: `completed=15`
+
+**Observed wall latency**
+| Metric | Result |
+|---|---:|
+| Minimum | 7,427 ms |
+| Median | 17,010 ms |
+| p95 (nearest rank) | 18,510 ms |
+| Maximum | 18,510 ms |
+
+For 15 observations, nearest-rank p95 selects the maximum observation. This is completion latency for the non-streaming request path, not time-to-first-token.
+
+**Token usage**
+| Metric | Result |
+|---|---:|
+| Responses with usage counters | 15/15 |
+| Prompt tokens | 9,258 |
+| Completion tokens | 5,478 |
+| Overall completion throughput | 23.898 tokens/s |
+| Inference elapsed time | 229.223 s |
+
+The reported throughput is the aggregate completion-token count divided by the benchmark's aggregate inference elapsed time. It is not a per-request throughput distribution.
+
+**Observed resource samples**
+- Samples: 202 at 500 ms interval.
+- Physical RAM total: 33,939,380,480 bytes (approximately 31.61 GiB).
+- Minimum available system RAM: 20,468,727,808 bytes (approximately 19.06 GiB), versus 20,879,273,984 bytes (approximately 19.44 GiB) at idle baseline.
+- llama.cpp process RSS peak sum: 2,268,258,304 bytes (approximately 2.11 GiB).
+- llama.cpp process CPU peak sum: 604.6% (approximately 6.05 logical CPU equivalents at the sampled peak; not a sustained average).
+- NVIDIA GPU utilization peak: 96%.
+- NVIDIA VRAM peak: 1,725 MiB of 4,096 MiB.
+
+These are sampled peaks/minima, not sustained averages. The script's sampling window does not measure model-load time or streaming TTFT. The summary reports no raw response correctness or manual Vietnamese quality scores.
+
+**Interpretation**
+- The live fixed-model adapter path completed all 15 requests without a reported provider/transport failure.
+- The run provides initial latency, token-usage and resource characterization for the Owner's Windows host.
+- Completion success does not establish factual correctness, provenance correctness, schema quality per individual response, Vietnamese naturalness, or repeatability. Those require inspection of all raw responses against the Section 3.2 rubric.
+- No hardware limit or service-level latency target was specified in the Master Plan; the measured values are recorded as observations, not pass/fail thresholds.
+
+**Evidence still required**
+1. Attach `phase3-cognition-benchmark.json` so the 15 raw requests/responses, schema/provenance results, timestamps, and resource samples can be inspected and scored.
+2. Score VN-01 through VN-05 across all three attempts using the Section 3.2 rubric, including factual grounding, allowed source references, uncertainty handling and Vietnamese quality.
+3. Run the separate Entity daemon smoke test and provide before/after `/status` evidence proving a real Gemma Cognition request was completed and reviewed.
+4. Record a controlled live server restart/interruption test and live truncation case if required for full P3-5 live acceptance.
+
+**Status:** Live request completion and aggregate resource/latency observations RECORDED. Per-response quality scoring, daemon E2E review evidence and remaining live failure drills are PENDING.
