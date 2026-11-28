@@ -5,7 +5,7 @@
 **Execution handover:** `SYLPHY — MASTER HANDOVER & PHASE 3 ROADMAP`, Version 2.0, 2026-11-26  
 **Baseline:** GitHub `main` after Phase 2 closure, merge commit `a33a829690246a3448cddd85c7dc68854e144348`  
 **Local rebuild:** `D:\CWDI\SYLPHY_CWDI\Sylphy-main` (ZIP extraction; no Git history, remote, refs, or reflog)  
-**Status:** IMPLEMENTATION AND HISTORICAL REGRESSION EVIDENCE RECORDED; FOLLOW-UP VERIFICATION PENDING; OWNER ACCEPTANCE PENDING
+**Status:** IMPLEMENTATION AND WINDOWS REGRESSION EVIDENCE RECORDED; LIVE GEMMA QUALITY/RESOURCE ACCEPTANCE PENDING; OWNER ACCEPTANCE PENDING
 
 ---
 
@@ -243,9 +243,9 @@ These gaps are not silently waived by SD-01.
 
 ## 9. Final disposition
 
-**Implementation and historical Windows regression evidence: PASS within the previously inspected scope. Follow-up hardening on 2026-11-29: VERIFICATION PENDING.**
+**Implementation, follow-up hardening, and Windows regression on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`: PASS.**
 
-**Phase 3 overall: NOT YET CLOSED — follow-up regression verification, remaining acceptance evidence, and explicit Owner acceptance are pending.**
+**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality results, live resource/latency profile, full P3-5 acceptance evidence, and explicit Owner acceptance remain pending.**
 
 Do not mark Phase 3 unconditionally closed until the Project Owner explicitly accepts this record and the remaining non-waived evidence limitations. This record does not authorize Phase 4.
 
@@ -269,7 +269,7 @@ The Phase 3 branch now:
 - avoids representing the cognition request as completed when resource release failed;
 - includes a focused regression test that simulates a release exception after a successful provider response and asserts that exactly one failed terminal result is journaled.
 
-**Verification status:** source and regression test have been pushed to phase3/closure-evidence. The new focused test and full Windows regression have **not yet been executed** against this follow-up commit. This correction is implementation-present but test-verification-pending; do not count it as a passing test until a real run is recorded.
+**Verification status:** PASS on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`. The Windows focused lifecycle suite passed (12/12), runtime suite passed (122/122), full regression passed (440/440), and compileall passed. The run used Python 3.13.17 and pytest 9.2.0; see Section 14 and run `46171991157`.
 
 ## 12. Startup-failure cleanup hardening (2026-11-29)
 
@@ -281,7 +281,7 @@ The Phase 3 branch now:
 - catches and logs Cognition cleanup errors so Event Loop, workers, database, token, and instance-lock cleanup can continue;
 - retains focused regression tests for both Conversation-generator closure and Cognition-close failure.
 
-**Verification status:** source fix is committed on `phase3/closure-evidence`. The focused startup-cleanup tests and full regression have **not been executed** against the new commit. Do not count these tests as passing until a real run is recorded.
+**Verification status:** PASS on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`. The focused lifecycle/cleanup suite passed (12/12), runtime suite passed (122/122), full regression passed (440/440), and compileall passed. See Section 14 and run `46171991157`.
 
 ## 13. Terminal outcome on task cancellation (2026-11-29)
 
@@ -289,4 +289,31 @@ Review of the existing lifecycle tests found that `_run_cognition_request()` re-
 
 The Phase 3 branch now converts cancellation during request execution into `CognitionStatus.CANCELLED`, releases the acquired resource lease, and proceeds through the normal durable result-publication and receipt path. If lease release raises an ordinary exception, the cancellation status is preserved and the release failure is logged rather than changing the outcome to success or masking cancellation.
 
-**Verification status:** the existing cancellation lifecycle tests cover the terminal result, receipt, and empty in-flight registry. The code change is committed; these tests have **not yet been executed** against the latest commit.
+**Verification status:** PASS on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`. The cancellation lifecycle assertions were included in the 12/12 focused lifecycle suite; the full Windows regression passed (440/440). See Section 14 and run `46171991157`.
+
+
+## 14. Windows regression verification — exact tested commit
+
+GitHub Actions run: https://github.com/ThienNhan-26/Sylphy/actions/runs/46171991157  
+Workflow run ID: `46171991157`  
+Tested source commit: `28061a95c0595c55e0d0029706c9c301dfc19cd2`  
+Runner: `windows-latest`  
+Python: `3.13.17`  
+pytest: `9.2.0`  
+Run conclusion: **SUCCESS**
+
+| Verification | Result | Duration |
+|---|---:|---:|
+| Focused Cognition lifecycle + startup/shutdown cleanup | **12 passed** | 6.52 s |
+| `tests/entity_cognition` | **42 passed** | 0.32 s |
+| `tests/entity_runtime` | **122 passed** | 22.77 s |
+| Full `pytest -q` regression | **440 passed** | 35.44 s |
+| `python -m compileall -q src/sylphy_entity tests` | **PASS** | exit code 0 |
+
+All 5 verification commands exited with code 0. The runtime and full-suite counts include the focused lifecycle and Cognition tests; these are separate suite runs, not disjoint counts. The repository's configured pytest marker filter remains in effect, so integration-marked tests are excluded by default.
+
+**Defects found and corrected by the first Windows run**
+1. The daemon injected its shared inference semaphore into `LlamaCppConversationGenerator`, but the adapter constructor did not accept the `slot` argument. The adapter now accepts an optional semaphore and uses the injected shared slot; the existing shared-slot integration tests pass.
+2. The lifecycle test asserted the literal phrase `review failed`, while the event loop logs the thrown exception text `simulated review failure`. The assertion now checks the actual exception message, verifying that the failure remains observable without coupling the generic Event Loop logger to Cognition-specific wording.
+
+The successful run is attached in GitHub as artifact `phase3-windows-evidence-46171991157` (14-day retention). This is automated test evidence only; it is not live Gemma inference, Vietnamese task-quality measurement, or GPU/RAM/latency profiling. Those P3 acceptance items remain pending.
