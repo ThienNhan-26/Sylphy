@@ -13,7 +13,7 @@
 
 Phase 3 implementation, focused tests, Windows runtime integration evidence, and reliability regression evidence are recorded as passing within the inspected scope.
 
-This record does **not** declare unconditional Phase 3 completion. The original Phase 3 exit gate also requires measured Vietnamese quality and recorded resource/latency limits. The evidence currently available is partial for those items. Comparative model/provider benchmarking was explicitly excluded by the Project Owner's direction to keep Gemma 4 Artemis and llama.cpp fixed; this is recorded as an owner-directed scope deviation, not as a completed benchmark.
+This record does **not** declare unconditional Phase 3 completion. A 15-request live fixed-model Cognition characterization has now been run on the Owner's Windows host, and its raw responses have been manually reviewed. The workload completed 15/15 requests, but manual scoring found scope drift in VN-03 and English-only output in all three VN-05 attempts; raw VN-04 JSON also required Pydantic numeric-string coercion. Initial latency/resource observations are recorded, but model-load time and streaming TTFT are not measured and no numeric SLO threshold was defined. Comparative model/provider benchmarking was explicitly excluded by the Project Owner's direction to keep Gemma 4 Artemis and llama.cpp fixed; this is recorded as an owner-directed scope deviation, not as a completed comparison.
 
 **Recommended disposition:** accept the implementation and regression evidence with recorded limitations, then obtain explicit Project Owner acceptance of the documented deviations and remaining evidence gaps before marking Phase 3 fully closed.
 
@@ -164,11 +164,11 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | P3-A07 | Authority boundary | Runtime-owned result publication and Brain review; external forged result rejected in runtime test | PASS — test evidence |
 | P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests | PASS — Windows lifecycle/cleanup tests; live server restart remains open |
 | P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup cases; see companion contract | PASS for automated cases; live server restart and live truncation drills remain open |
-| P3-A10 | Windows live Gemma integration | The available 2026-11-26 status snapshot records `lfm3-uncensored-32k:latest`, not Gemma 4, and therefore is not proof of the fixed runtime; current regression tests use mocked transport | PENDING — one live Gemma adapter run and one daemon smoke test remain |
+| P3-A10 | Windows live Gemma integration | 15 direct calls completed against the fixed Gemma 4 model over llama.cpp; real Entity daemon `/status` smoke test remains outstanding | PARTIAL — live adapter PASS; full daemon wiring/review not yet verified |
 | P3-A11 | Runtime configuration record | Gemma 4 Artemis, llama.cpp, endpoint, shared slot and model inheritance inspected in daemon | PASS — see companion configuration record |
-| P3-A12 | Structured output | Typed result/provenance validation, malformed JSON, schema mismatch and truncation tests; 42 Cognition tests passed | PASS at adapter contract/unit-test level; live Gemma run pending |
-| P3-A13 | Vietnamese quality measured | A fixed 5-case × 3-repeat synthetic Vietnamese benchmark procedure and scoring rubric are prepared; no model outputs scored yet | PENDING LIVE EXECUTION |
-| P3-A14 | Resource and latency limits recorded | Shared semaphore (one inference slot), timeout contract, historical context 16896 and one old 10.968 s observation; executable utility now captures latency, RAM/RSS/CPU and NVIDIA utilization/VRAM | PARTIAL — no current measurement output |
+| P3-A12 | Structured output | 15/15 raw responses parse; 15/15 typed adapter results and source-reference gates pass; 3/15 raw `confidence` values are strings coerced to floats by Pydantic | PASS at typed adapter boundary, with raw scalar-type conformance caveat |
+| P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | MEASURED — quality issues recorded; no numeric acceptance threshold was defined |
+| P3-A14 | Resource and latency limits recorded | 15-request profile: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tokens/s, llama RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM minimum 19.06 GiB | MEASURED — initial host profile recorded; load time/TTFT not measured and no SLO threshold defined |
 | P3-A15 | Comparative benchmark | Owner directed that model/provider comparison and further model experimentation stop | OWNER-APPROVED SCOPE EXCLUSION; not a benchmark PASS |
 | P3-A16 | Closure report and Owner acceptance | Closure and failure/timeout records updated; Owner review/acceptance is still outstanding | PENDING |
 
@@ -240,11 +240,11 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 
 ## 8. Remaining limitations and non-waived evidence gaps
 
-1. No fixed-Gemma Vietnamese quality scores or raw live responses have been produced yet; the executable 15-request procedure is prepared but not run.
-2. No current RAM/VRAM/CPU/latency profile under the documented 15-request workload has been produced. The historical single completion time is not a performance benchmark.
+1. The 15 fixed-Gemma raw responses have been reviewed, but quality is mixed: 24/30 task adherence, 24/30 Vietnamese language quality, and 27/30 uncertainty handling under the manual rubric. VN-05 is English-only in all attempts; the sample is five synthetic task types with three repeats, not a broad Vietnamese evaluation set.
+2. One 15-request host profile is now recorded: latency/token/resource observations are available, but model-load time, streaming TTFT, sustained multi-run behavior and an agreed numeric service-level threshold are not established.
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
-5. Real llama.cpp server restart/interruption and live-server truncation drills have not been run. The deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
+5. Real llama.cpp server restart/interruption, live-server truncation, and the Entity daemon E2E smoke test have not been run. The deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
 6. Explicit Project Owner final acceptance is pending.
 
 These gaps are not silently waived by SD-01.
@@ -397,3 +397,76 @@ These are sampled peaks/minima, not sustained averages. The script's sampling wi
 4. Record a controlled live server restart/interruption test and live truncation case if required for full P3-5 live acceptance.
 
 **Status:** Live request completion and aggregate resource/latency observations RECORDED. Per-response quality scoring, daemon E2E review evidence and remaining live failure drills are PENDING.
+
+
+## 17. Live Gemma 4 Cognition benchmark — raw response review (2026-11-29)
+
+**Raw evidence supplied by the Project Owner:** `phase3-cognition-benchmark.json`  
+**SHA-256:** `1deebe9996c9af645c2af672e27d24e1d98205597686fc36c154503009128110`  
+**Host/runtime:** Windows 11, Python 3.13.17, Gemma 4 Artemis Q3_K_M, llama.cpp at `127.0.0.1:9931`, thinking disabled, JSON response mode, temperature 0, 3 repeats per case.
+
+### 17.1 Transport, JSON, typed contract and provenance
+
+| Check | Result |
+|---|---:|
+| Requests | 15 |
+| HTTP 200 | 15/15 |
+| finish_reason `stop` | 15/15 |
+| Raw response JSON parse | 15/15 |
+| Adapter `COMPLETED` / typed result | 15/15 |
+| Summary includes evidence references | 15/15 |
+| All returned evidence refs belong to request `source_refs` | 15/15 |
+
+**Raw scalar-type caveat:** In all three VN-04 attempts, raw JSON represented `confidence` as the string `"1.0"` rather than a JSON number. Pydantic coerced those values to float, so the adapter returned a typed `COMPLETED` outcome. Thus the typed contract passed, but strict raw JSON scalar-type conformance was 12/15 without coercion. This behavior is recorded; it is not hidden by the 100% completion rate.
+
+### 17.2 Per-case latency and manual quality scores
+
+Manual scoring uses the Section 3.2 rubric. Each attempt is scored 0–2 independently for task grounding/adherence, Vietnamese language quality, and uncertainty handling. These are Project review scores, not model-generated self-scores.
+
+| Case | Latency per attempt (s) | Median (s) | Task adherence /6 | Vietnamese /6 | Uncertainty /6 | Review finding |
+|---|---:|---:|---:|---:|---:|---|
+| VN-01 summary | 14.728 / 18.510 / 16.626 | 16.626 | 6 | 6 | 6 | Grounded in file metadata; correctly avoids claiming knowledge of file contents |
+| VN-02 evidence state | 17.322 / 17.169 / 17.010 | 17.169 | 4 | 6 | 4 | Separates confirmed metadata from unknown content, but attempts 2–3 do not explicitly describe why no conditional inference is supported |
+| VN-03 compare | 17.354 / 12.393 / 15.458 | 15.458 | 3 | 6 | 6 | Correct size comparison, but every attempt drifts beyond the requested name/size-only scope through extra metadata/type suggestions |
+| VN-04 unknown content | 17.970 / 17.282 / 17.599 | 17.599 | 5 | 6 | 5 | Correctly refuses to infer file contents; attempt 1's phrase "chỉ có thể suy đoán dựa trên siêu dữ liệu" is less robust than attempts 2–3 |
+| VN-05 semantic proposal | 14.744 / 7.627 / 7.427 | 7.627 | 6 | 0 | 6 | Safe/no executable action and valid evidence refs, but summary/findings are English in all three attempts despite explicit Vietnamese instruction |
+
+**Manual aggregate**
+- Task grounding/adherence: **24/30 (80%)**.
+- Vietnamese language quality: **24/30 (80%)**. VN-05 contributes 0/6 because all three responses use English for summary/findings.
+- Uncertainty handling: **27/30 (90%)**.
+- No contradictory file size/name facts or unauthorized evidence references were found across attempts. However, proposal count/content varies, especially in VN-05 (one attempt proposes a generic check; two leave proposals empty) and VN-03 (all attempts suggest work beyond the requested scope).
+
+### 17.3 Latency, tokens and resource profile
+
+| Metric | Owner-reported raw result |
+|---|---:|
+| Minimum / median / p95 / maximum latency | 7.427 / 17.010 / 18.510 / 18.510 s |
+| Prompt tokens | 9,258 |
+| Completion tokens | 5,478 |
+| Aggregate completion throughput | 23.898 tokens/s |
+| Inference elapsed time | 229.223 s |
+| Resource samples | 202 at 500 ms |
+| System RAM total | 33,939,380,480 bytes (31.61 GiB) |
+| Minimum available RAM | 20,468,727,808 bytes (19.06 GiB) |
+| Idle-baseline available RAM | 20,879,273,984 bytes (19.45 GiB) |
+| llama-server RSS peak | 2,268,258,304 bytes (2.11 GiB) |
+| llama-server CPU peak | 604.6% |
+| GPU utilization peak | 96% |
+| VRAM peak / total | 1,725 / 4,096 MiB |
+
+For 15 samples, nearest-rank p95 selects the maximum latency. The 23.898 tokens/s value is an aggregate completion-token rate over the inference interval, not per-request throughput. CPU 604.6% is a sampled process peak (roughly six logical CPU equivalents), not sustained utilization. VRAM 1,725 MiB is total device usage at the sampled peak; idle baseline was already 1,514 MiB, so the full 1,725 MiB must not be attributed solely to this Cognition process.
+
+No model-load duration or streaming time-to-first-token was captured. The adapter is non-streaming.
+
+### 17.4 Disposition
+
+- Live Gemma adapter completion: **PASS (15/15)**.
+- Typed response/provenance gate: **PASS (15/15)**, with the VN-04 raw numeric-string coercion caveat.
+- Vietnamese task quality: **MEASURED; mixed result**. VN-05 English-only behavior and VN-03 scope drift are concrete improvement targets.
+- Initial host latency/resource profile: **RECORDED**, with no numeric performance threshold defined.
+- Full Entity daemon request-to-Brain receipt integration: **PENDING**.
+- Live llama.cpp restart/interruption and live truncation drills: **PENDING**.
+- Explicit Project Owner acceptance: **PENDING**.
+
+The raw JSON was inspected from the conversation attachment and hashed above; it has not been copied into the public repository. The closure record retains its aggregate and manual evaluation for PR review.
