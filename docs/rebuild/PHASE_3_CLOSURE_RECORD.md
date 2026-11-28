@@ -707,7 +707,7 @@ The server's `/v1/models` endpoint returned the expected Gemma model. The Entity
 ### 24.2 Current GitHub and regression provenance
 
 - PR: [Phase 3 PR #3](https://github.com/ThienNhan-26/Sylphy/pull/3), base main, head branch phase3/closure-evidence.
-- Latest audited head at this review: 2b0ed4184e44d5290802cbe76d6544741d78ef6b; PR is open and mergeable, but not merged.
+- PR #3 targets `main` and remains open/unmerged; use the live pull-request page for its current head SHA and mergeability state.
 - The last full Windows source regression is run 46171991157, tested source commit 28061a95c0595c55e0d0029706c9c301dfc19cd2, with 440 passed and compileall PASS. The evidence artifact phase3-windows-evidence-46171991157 remains available; SHA-256 ca9647c8445a6c1ced583eaf6f734a9947a14e1ed6a150e1bf72aeca1c91d5b5, recorded expiry 2026-12-12.
 - A direct compare from that tested source commit to the current PR head shows no source or test file changes after the passing run: only the three Phase 3 documentation files changed and the temporary branch-only workflow file was removed. The latest documentation-only head has no associated workflow run/status of its own; therefore the claim is that the code tree remains identical to the tested snapshot, not that the exact documentation head was re-run through CI.
 - PR review submissions: none recorded at the time of this audit. PR remains open and unmerged.
