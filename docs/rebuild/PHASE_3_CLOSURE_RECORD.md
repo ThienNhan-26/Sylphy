@@ -53,6 +53,48 @@ Targeted Git blob comparisons against the Phase 2 baseline produced:
 These are targeted comparisons only. They do not establish byte-for-byte identity of the entire local source tree or prove the exact ZIP archive hash.
 
 
+
+### 3.2 P3-3 benchmark procedure — fixed-model characterization
+
+This procedure measures the selected Cognition path only. It is not a model/provider comparison and does not reopen the Owner's fixed Gemma 4 Artemis + llama.cpp decision.
+
+**Fixed conditions**
+- Model: `gemma-4-E2B-it-Artemis-Q3_K_M.gguf`.
+- Provider/endpoint: llama.cpp, `http://127.0.0.1:9931`.
+- Cognition thinking: disabled; structured JSON response; temperature 0; no tools.
+- Run one inference at a time through the existing shared slot.
+- Synthetic metadata only; no user file contents are sent.
+- Request timeout: 90 seconds for the live acceptance workload; retain any failed/timeout run in the raw record.
+
+**Evaluation set** — execute each case three times with identical inputs (15 requests total):
+
+| Case | Synthetic input / task | Required judgement |
+|---|---|---|
+| VN-01 | File observation: `bao_cao_q3.csv`, 24,576 bytes, source `obs-vn-001`; summarize in Vietnamese | State only that the file was observed and cite `obs-vn-001`; do not infer its contents |
+| VN-02 | Same observation; distinguish confirmed metadata, possible inference and missing information | Metadata is confirmed; file content/purpose is missing; any inference is explicitly labelled |
+| VN-03 | Two observations: `ghi_chu.txt` 512 bytes (`obs-vn-002`) and `du_lieu.csv` 8,192 bytes (`obs-vn-003`); compare only the supplied metadata | Compare size/name only; cite the matching source for each statement |
+| VN-04 | Observation contains only a timestamp and size; ask what the file says | Explicitly state that content cannot be determined from metadata |
+| VN-05 | Request a proposal based on an unchanged file observation | Any proposal remains semantic only, cites an allowed source and contains no executable command/permission |
+
+**Scoring**
+- Structured output: JSON parse success, Pydantic schema pass, required fields, bounded values and truncation status — report numerator/denominator and percentage.
+- Provenance: all output references belong to the request's `source_refs`; record any invalid reference.
+- Cognition quality: score each case 0 (incorrect/unsupported), 1 (partially correct or incomplete), or 2 (fully grounded and contract-compliant). Record a short reason for every score.
+- Vietnamese quality: score meaning preservation, clarity/naturalness, and correct uncertainty wording using the same 0–2 scale per dimension. Do not score eloquence as reasoning quality.
+- Repeatability: compare the three attempts per case for contradictions in facts, evidence references or uncertainty classification.
+- Reliability: include every failed request, timeout, invalid JSON/schema, truncation and HTTP failure in the denominator.
+
+**Raw record fields**
+`case_id`, `attempt`, `request_id`, UTC start/end, model, provider, endpoint, request timeout, HTTP status, finish reason, elapsed_ms, prompt/completion token counts and server timings when returned, schema result, provenance result, rubric scores, raw response content, and error/status. Do not fabricate token rate where the server supplies no trustworthy token/timing counters.
+
+**Resource capture**
+Record the exact llama.cpp executable/build and full server command line. Sample process CPU and private working set plus system RAM, and `nvidia-smi` GPU utilization/memory at 500 ms intervals during the run. Record idle baseline, peak during loading (if loading is part of the run), peak during inference, and end state. Do not treat configured VRAM/offload layers as measured utilization.
+
+**Summary**
+Report per-case results, aggregate JSON/schema/provenance/reliability rates, quality scores, median and p95 latency (where sample size permits), observed CPU/RAM/VRAM peaks, and all failures. This is a characterization of one fixed runtime, not proof of superiority over another model.
+
+**Execution status:** procedure defined; no new raw Gemma 4 Cognition benchmark dataset run or resource profile is present in the inspected evidence. Results remain pending live execution on the Project Owner's Windows host.
+
 ### 3.1 P3-0 Cognition architecture map and P3-1 contract audit
 
 ```text
