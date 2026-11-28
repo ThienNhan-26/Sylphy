@@ -5,7 +5,7 @@
 **Execution handover:** `SYLPHY — MASTER HANDOVER & PHASE 3 ROADMAP`, Version 2.0, 2026-11-26  
 **Baseline:** GitHub `main` after Phase 2 closure, merge commit `a33a829690246a3448cddd85c7dc68854e144348`  
 **Local rebuild:** `D:\CWDI\SYLPHY_CWDI\Sylphy-main` (ZIP extraction; no Git history, remote, refs, or reflog)  
-**Status:** IMPLEMENTATION AND WINDOWS REGRESSION EVIDENCE RECORDED; LIVE GEMMA QUALITY/RESOURCE ACCEPTANCE PENDING; OWNER ACCEPTANCE PENDING
+**Status:** IMPLEMENTATION, WINDOWS REGRESSION, LIVE GEMMA CHARACTERIZATION, AND DAEMON E2E EVIDENCE RECORDED; LIVE SERVER RESTART/TRUNCATION DRILLS AND OWNER ACCEPTANCE PENDING
 
 ---
 
@@ -164,7 +164,7 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | P3-A07 | Authority boundary | Runtime-owned result publication and Brain review; external forged result rejected in runtime test | PASS — test evidence |
 | P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests | PASS — Windows lifecycle/cleanup tests; live server restart remains open |
 | P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup cases; see companion contract | PASS for automated cases; live server restart and live truncation drills remain open |
-| P3-A10 | Windows live Gemma integration | 15 direct calls completed against the fixed Gemma 4 model over llama.cpp; real Entity daemon `/status` smoke test remains outstanding | PARTIAL — live adapter PASS; full daemon wiring/review not yet verified |
+| P3-A10 | Windows live Gemma integration | 15 direct calls plus a real Entity daemon `/health` and `/status` smoke test; one autonomy intent succeeded, one Gemma Cognition request completed and was reviewed as evidence | PASS for the demonstrated daemon E2E path; live server restart/truncation remain separate gaps |
 | P3-A11 | Runtime configuration record | Gemma 4 Artemis, llama.cpp, endpoint, shared slot and model inheritance inspected in daemon | PASS — see companion configuration record |
 | P3-A12 | Structured output | 15/15 raw responses parse; 15/15 typed adapter results and source-reference gates pass; 3/15 raw `confidence` values are strings coerced to floats by Pydantic | PASS at typed adapter boundary, with raw scalar-type conformance caveat |
 | P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | MEASURED — quality issues recorded; no numeric acceptance threshold was defined |
@@ -244,16 +244,16 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 2. One 15-request host profile is now recorded: latency/token/resource observations are available, but model-load time, streaming TTFT, sustained multi-run behavior and an agreed numeric service-level threshold are not established.
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
-5. Real llama.cpp server restart/interruption, live-server truncation, and the Entity daemon E2E smoke test have not been run. The deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
+5. The real Entity daemon E2E smoke test has now passed (Section 18). Real llama.cpp server restart/interruption and live-server truncation drills remain unverified; deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
 6. Explicit Project Owner final acceptance is pending.
 
 These gaps are not silently waived by SD-01.
 
 ## 9. Final disposition
 
-**Implementation, follow-up hardening, and Windows regression on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`: PASS.**
+**Implementation, follow-up hardening, Windows regression on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`, live fixed-model characterization, and the demonstrated Windows daemon E2E path: PASS within their recorded scopes.**
 
-**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality results, live resource/latency profile, full P3-5 acceptance evidence, and explicit Owner acceptance remain pending.**
+**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality has mixed results; live server restart/interruption and truncation remain unverified; no numeric SLO thresholds, model-load time, or streaming TTFT are established; explicit Owner acceptance remains pending.**
 
 Do not mark Phase 3 unconditionally closed until the Project Owner explicitly accepts this record and the remaining non-waived evidence limitations. This record does not authorize Phase 4.
 
@@ -393,7 +393,7 @@ These are sampled peaks/minima, not sustained averages. The script's sampling wi
 **Evidence still required**
 1. Attach `phase3-cognition-benchmark.json` so the 15 raw requests/responses, schema/provenance results, timestamps, and resource samples can be inspected and scored.
 2. Score VN-01 through VN-05 across all three attempts using the Section 3.2 rubric, including factual grounding, allowed source references, uncertainty handling and Vietnamese quality.
-3. Run the separate Entity daemon smoke test and provide before/after `/status` evidence proving a real Gemma Cognition request was completed and reviewed.
+3. The Entity daemon smoke test is complete; see Section 18.
 4. Record a controlled live server restart/interruption test and live truncation case if required for full P3-5 live acceptance.
 
 **Status:** Live request completion and aggregate resource/latency observations RECORDED. Per-response quality scoring, daemon E2E review evidence and remaining live failure drills are PENDING.
@@ -470,3 +470,59 @@ No model-load duration or streaming time-to-first-token was captured. The adapte
 - Explicit Project Owner acceptance: **PENDING**.
 
 The raw JSON was inspected from the conversation attachment and hashed above; it has not been copied into the public repository. The closure record retains its aggregate and manual evaluation for PR review.
+
+
+## 18. Windows live Entity daemon E2E smoke test — Owner-supplied evidence (2026-11-29)
+
+**Disposition: PASS for the demonstrated read-only probe path.** This is separate from the 15-request direct-adapter benchmark in Sections 16–17.
+
+### 18.1 Runtime preflight
+
+The Owner started the Entity daemon on Windows using the fixed runtime configuration and a disposable sandbox:
+- API: `http://127.0.0.1:8765`.
+- Health response: `status=ok`, `lifecycle=running`.
+- Cognition: enabled; model `Gemma-4-E2B-it-Artemis-Q3_K_M.gguf`; initial counters `requested=0`, `completed=0`, `reviewed=0`; initial inflight list empty.
+- Autonomy: `enabled=true`, `opt_in=true`, `paused=false`; loop reports `world-observation -> brain -> goal -> intent -> read-only execution -> feedback`; initial history empty.
+- Probe file created only inside the isolated sandbox: `phase3-e2e-probe.txt`.
+
+### 18.2 Observed Cognition result
+
+The Owner supplied the daemon `/status` response after the probe was observed:
+
+| Field | Observed value |
+|---|---|
+| requested / completed / reviewed | `1 / 1 / 1` |
+| Inflight | empty |
+| Request ID | `cog-31cc4cc8bb930abf1244be01` |
+| Status | `completed` |
+| Accepted as evidence | `true` |
+| Review reason | `accepted as evidence-bounded context; not an execution instruction` |
+| Model | `Gemma-4-E2B-it-Artemis-Q3_K_M.gguf` |
+| elapsed_ms | `26258` |
+| error_code | `null` |
+
+### 18.3 Observed autonomy intent
+
+| Field | Observed value |
+|---|---|
+| Intent ID | `intent-6c16699683596cf6` |
+| Goal ID | `goal-468151586d4ba7dd` |
+| Status | `succeeded` |
+| Capability | `inspect_file_metadata` |
+| Target | `phase3-e2e-probe.txt` |
+| Source observation | `f19e38ba-3637-4865-90db-f4c91915ac8f` |
+| Evidence IDs | `sha256:97d9ec9451ff6a27d27c6373530349bb8cce1b100ec4fb0fee2111c5ae5654aa`; `worker-log:sha256:c1254dbf660d5144fe3f282626f7a5e9ed2ab4395b00c392c3fb540ae0f85506` |
+| Error | `null` |
+| Pending feedback / autonomy inflight | `0 / false` |
+
+The autonomy notice classified the operation as `file_inspected` and reported `succeeded`. The exercised capability was metadata inspection only; no write/delete or executable action was involved.
+
+### 18.4 Assessment and verification boundary
+
+This Owner-supplied live evidence verifies the demonstrated path:
+
+`sandbox observation -> Brain goal/intent -> read-only metadata worker -> Cognition request -> Gemma result -> Brain evidence review/receipt`.
+
+The fixed Gemma model identity is present in the completed Cognition receipt, the result was accepted as evidence, the read-only intent succeeded, and there were no remaining in-flight requests or pending feedback at capture time. This is a **PASS for this one synthetic probe and this observed runtime configuration**, not a broad reliability or quality guarantee.
+
+This test does not verify server restart while an inference is active, reconnection after an outage, or a real llama.cpp truncation response. Those live P3-5 cases remain pending and are not inferred from this successful smoke test.
