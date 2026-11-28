@@ -263,7 +263,7 @@ async def test_review_error_is_observable_and_replay_recovers(tmp_path, caplog, 
             await wait_for(lambda: calls["n"] >= 1)
             await asyncio.sleep(0.1)
             assert supervisor._brain_state.cognition_receipts == ()
-            assert "review failed" in caplog.text
+            assert "simulated review failure" in caplog.text
             supervisor._apply_cognition_result_event = original
             supervisor._replay_unprocessed_cognition_results()
             assert len(supervisor._brain_state.cognition_receipts) == 1
