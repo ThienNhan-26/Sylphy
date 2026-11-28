@@ -334,7 +334,7 @@ async def test_resource_release_failure_publishes_failed_terminal_result(tmp_pat
             operation=CognitionOperation.SUMMARIZE,
             purpose="Verify release failure is terminally recorded",
             context={"test": "release-failure"},
-            source_refs=(),
+            source_refs=("source-1",),
             timeout_seconds=2.0,
         )
 
