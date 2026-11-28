@@ -584,3 +584,33 @@ After the same fixed llama.cpp server and Gemma model were restarted, the Owner 
 The Owner also confirmed the server's `/v1/models` endpoint became available and returned the expected model identity before creating the reconnect probe. The subsequent Cognition request completed with no provider error and was accepted as evidence.
 
 This verifies that Entity could use the restarted same local llama.cpp endpoint after a previously classified offline condition. It is not a sustained repeated-outage test and does not prove interruption of an inference already in flight.
+
+## 21. Windows live llama.cpp response-truncation drill — Owner-supplied evidence (2026-11-29)
+
+**Disposition: PASS for real-server response truncation detection at the Cognition adapter boundary.**
+
+The Owner stopped the Entity daemon for this standalone adapter test while keeping the fixed llama.cpp server online. A synthetic-only `CognitionRequest` was sent directly to `LlamaCppCognition` with `max_output_tokens=32`, `timeout_seconds=90`, and one synthetic source reference. The request asked for a deliberately detailed structured response, making the token budget intentionally insufficient. No real file content or user data was supplied.
+
+| Field | Observed value |
+|---|---|
+| Request ID | `phase3-live-truncation-probe` |
+| Model | `Gemma-4-E2B-it-Artemis-Q3_K_M.gguf` |
+| Configured output limit | `32` tokens |
+| llama.cpp output bytes | `128` |
+| Adapter status | `invalid_output` |
+| Error code | `output_truncated` |
+| elapsed_ms | `7343` |
+| result | `null` (`result_is_none=true`) |
+
+The llama.cpp adapter log explicitly reported `finish_reason=length` and rejected the output as `output_truncated`. No typed Cognition result was constructed, so the truncated model response could not be passed on as valid evidence.
+
+**Verification boundary:** this is a live fixed-model test of the adapter's truncation classification. It is not a daemon/Brain receipt-path truncation test, a general test of all context sizes, or a retry/recovery test. The deterministic adapter test `test_truncated_output_is_rejected` remains the automated regression counterpart.
+
+### 21.1 Updated live failure-drill status
+
+| Drill | Result |
+|---|---|
+| Provider unavailable / connection refused | **PASS** — `model_offline/llamacpp_offline`, not evidence; Section 19 |
+| Restart same server and reconnect | **PASS** — subsequent Gemma Cognition request accepted; Section 20 |
+| Live response truncation | **PASS** — `invalid_output/output_truncated`, null result; Section 21 |
+| Interrupt request while inference is definitely active | **NOT VERIFIED** — prior captured request completed; no successful active-interruption observation |
