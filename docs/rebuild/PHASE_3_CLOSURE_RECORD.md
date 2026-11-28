@@ -183,3 +183,15 @@ The Phase 3 branch now:
 - includes a focused regression test that simulates a release exception after a successful provider response and asserts that exactly one failed terminal result is journaled.
 
 **Verification status:** source and regression test have been pushed to phase3/closure-evidence. The new focused test and full Windows regression have **not yet been executed** against this follow-up commit. This correction is implementation-present but test-verification-pending; do not count it as a passing test until a real run is recorded.
+
+## 12. Startup-failure cleanup hardening (2026-11-29)
+
+The P3-3 integration audit identified that `EntitySupervisor._cleanup_failed_start()` did not stop the Conversation Runtime, and an exception from Cognition provider cleanup could interrupt the remaining cleanup sequence.
+
+The Phase 3 branch now:
+- stops the Conversation Runtime during failed startup, closing its owned Conversation generator;
+- catches and logs Conversation cleanup errors without masking the original startup exception;
+- catches and logs Cognition cleanup errors so Event Loop, workers, database, token, and instance-lock cleanup can continue;
+- retains focused regression tests for both Conversation-generator closure and Cognition-close failure.
+
+**Verification status:** source fix is committed on `phase3/closure-evidence`. The focused startup-cleanup tests and full regression have **not been executed** against the new commit. Do not count these tests as passing until a real run is recorded.
