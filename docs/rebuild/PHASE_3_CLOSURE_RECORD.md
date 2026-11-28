@@ -5,7 +5,7 @@
 **Execution handover:** `SYLPHY — MASTER HANDOVER & PHASE 3 ROADMAP`, Version 2.0, 2026-11-26  
 **Baseline:** GitHub `main` after Phase 2 closure, merge commit `a33a829690246a3448cddd85c7dc68854e144348`  
 **Local rebuild:** `D:\CWDI\SYLPHY_CWDI\Sylphy-main` (ZIP extraction; no Git history, remote, refs, or reflog)  
-**Status:** IMPLEMENTATION, WINDOWS REGRESSION, LIVE GEMMA CHARACTERIZATION, AND DAEMON E2E EVIDENCE RECORDED; LIVE SERVER RESTART/TRUNCATION DRILLS AND OWNER ACCEPTANCE PENDING
+**Status:** IMPLEMENTATION, WINDOWS REGRESSION, LIVE GEMMA CHARACTERIZATION, DAEMON E2E, PROVIDER-OFFLINE, RECONNECT, AND ADAPTER-LEVEL TRUNCATION EVIDENCE RECORDED; ACTIVE-INFERENCE INTERRUPTION AND OWNER ACCEPTANCE PENDING
 
 ---
 
@@ -149,7 +149,7 @@ The utility samples every 500 ms during a 3-second idle baseline, inference and 
 **Separate daemon integration smoke test**
 After the direct-adapter run finishes, start the Entity daemon with the fixed model/provider and a newly created, empty, disposable sandbox, using `--autonomy --sandbox-root <sandbox>`. Create one synthetic file in that sandbox. Compare `GET http://127.0.0.1:8765/status` before and after; require the cognition requested/completed/reviewed counters to advance and the new `recent_reviews[].model` to equal the fixed Gemma model. The endpoint deliberately exposes receipt metadata only, not model text. Stop the daemon with Ctrl+C after capture. This smoke test verifies real daemon wiring/review, not the 15-case quality score.
 
-**Execution status:** the procedure and executable utility are prepared; no raw Gemma 4 model run or resource profile has yet been produced by the Owner's Windows host. Results remain pending.
+**Execution status:** the procedure and utility were executed by the Owner on the Windows host. Raw benchmark, manual scoring, resource profile, and daemon E2E results are recorded in Sections 16–18. The live failure drills are recorded in Sections 19–21.
 
 ## 4. Acceptance evidence matrix
 
@@ -162,9 +162,9 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | P3-A05 | Gating, freshness, dedupe and metadata-only observation | P3-3 integration audit and runtime tests | PASS — documented/test evidence |
 | P3-A06 | Journal, replay and receipt behavior | P3-3/P3-4 reliability evidence | PASS — documented/test evidence |
 | P3-A07 | Authority boundary | Runtime-owned result publication and Brain review; external forged result rejected in runtime test | PASS — test evidence |
-| P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests | PASS — Windows lifecycle/cleanup tests; live server restart remains open |
-| P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup cases; see companion contract | PASS for automated cases; live server restart and live truncation drills remain open |
-| P3-A10 | Windows live Gemma integration | 15 direct calls plus a real Entity daemon `/health` and `/status` smoke test; one autonomy intent succeeded, one Gemma Cognition request completed and was reviewed as evidence | PASS for the demonstrated daemon E2E path; live server restart/truncation remain separate gaps |
+| P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests | PASS — Windows lifecycle/cleanup tests; interruption during active inference remains unverified |
+| P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup; live offline classification, reconnect, and adapter-level truncation also recorded in Sections 19–21 | PASS for automated and demonstrated live adapter cases; active-inference interruption remains unverified |
+| P3-A10 | Windows live Gemma integration | 15 direct calls, one real Entity daemon E2E request-to-Brain evidence review, live offline classification, reconnect, and fixed-Gemma truncation probe | PASS for demonstrated integration and adapter scenarios; active-inference interruption remains a separate unverified gap |
 | P3-A11 | Runtime configuration record | Gemma 4 Artemis, llama.cpp, endpoint, shared slot and model inheritance inspected in daemon | PASS — see companion configuration record |
 | P3-A12 | Structured output | 15/15 raw responses parse; 15/15 typed adapter results and source-reference gates pass; 3/15 raw `confidence` values are strings coerced to floats by Pydantic | PASS at typed adapter boundary, with raw scalar-type conformance caveat |
 | P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | MEASURED — quality issues recorded; no numeric acceptance threshold was defined |
@@ -198,7 +198,7 @@ The current Windows full-suite result matches the P3-4 reported count, but the l
 
 Verified follow-up Windows regression (Python 3.13.17 / pytest 9.2.0): 12 focused lifecycle/cleanup tests, 42 Cognition tests, 122 Entity Runtime tests, 440 full-suite tests and compileall all passed on source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2` (GitHub Actions run `46171991157`).
 
-The passing suite includes C1/C3 replay, terminal cancellation, unexpected provider exception, resource busy, resource lease release failure, shutdown provider-close failure and startup cleanup. This is deterministic regression evidence; live server restart/truncation testing remains unverified.
+The passing suite includes C1/C3 replay, terminal cancellation, unexpected provider exception, resource busy, resource lease release failure, shutdown provider-close failure and startup cleanup. This is deterministic regression evidence. Separate Owner-run live server-offline classification, reconnect, and adapter truncation results are recorded in Sections 19–21; interruption of an inference already active remains unverified.
 
 Additional daemon inspection:
 - Conversation and Cognition use the same llama.cpp semaphore with capacity one.
@@ -244,7 +244,7 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 2. One 15-request host profile is now recorded: latency/token/resource observations are available, but model-load time, streaming TTFT, sustained multi-run behavior and an agreed numeric service-level threshold are not established.
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
-5. The real Entity daemon E2E smoke test has now passed (Section 18). Real llama.cpp server restart/interruption and live-server truncation drills remain unverified; deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
+5. The real Entity daemon E2E smoke test passed (Section 18). Live provider-offline classification, reconnect after restart, and adapter-level response truncation passed (Sections 19–21). Interruption of a request already active inside inference remains unverified; deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
 6. Explicit Project Owner final acceptance is pending.
 
 These gaps are not silently waived by SD-01.
@@ -253,7 +253,7 @@ These gaps are not silently waived by SD-01.
 
 **Implementation, follow-up hardening, Windows regression on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`, live fixed-model characterization, and the demonstrated Windows daemon E2E path: PASS within their recorded scopes.**
 
-**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality has mixed results; live server restart/interruption and truncation remain unverified; no numeric SLO thresholds, model-load time, or streaming TTFT are established; explicit Owner acceptance remains pending.**
+**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality has mixed results; active-inference interruption/recovery remains unverified; no numeric SLO thresholds, model-load time, or streaming TTFT are established; comparative benchmarking remains an Owner-directed scope exclusion; explicit Owner acceptance remains pending.**
 
 Do not mark Phase 3 unconditionally closed until the Project Owner explicitly accepts this record and the remaining non-waived evidence limitations. This record does not authorize Phase 4.
 
@@ -561,7 +561,7 @@ The Owner's status snapshot also showed the metadata-only worker intent for `pha
 
 This drill verifies a real Windows provider-offline classification and the terminal Brain review path while Entity remains running. It does **not** verify interruption of an inference already in progress: the prior request `cog-b5247291d3afa68cb6b29a75` was ultimately recorded `completed` (20,973 ms), despite the later confirmation that the server was offline. That request is not evidence of interrupted inference.
 
-Live reconnect after restarting the same llama.cpp server, and a real response-truncation drill, remain pending. Do not mark active-inference interruption as passed based on this offline classification.
+Live reconnect after restarting the same llama.cpp server is recorded as PASS in Section 20, and live adapter-level response truncation is recorded as PASS in Section 21. Do not mark active-inference interruption as passed based on the offline classification or reconnect test.
 
 ## 20. Windows live llama.cpp reconnect drill — Owner-supplied evidence (2026-11-29)
 
