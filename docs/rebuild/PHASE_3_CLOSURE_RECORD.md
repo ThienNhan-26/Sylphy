@@ -171,3 +171,15 @@ Do not mark Phase 3 unconditionally closed until the Project Owner explicitly ac
 - GitHub Phase 2 closure: `docs/rebuild/PHASE_2_CLOSURE_RECORD.md` at baseline merge commit `a33a829690246a3448cddd85c7dc68854e144348`.
 - P3-3, P3-4 and Windows acceptance reports supplied during the project review.
 - Project Owner-supplied Windows test output and daemon/lifecycle source excerpts reviewed on 2026-11-27.
+
+## 11. Follow-up hardening — cognition resource release failure (2026-11-29)
+
+A post-PR review identified a terminal-outcome gap: an exception raised by ResourceArbiter.release() in the cognition task's finally block could escape before the cognition.result event was published. This could leave a journaled request unmatched until startup replay.
+
+The Phase 3 branch now:
+- catches ordinary resource-release exceptions without masking task cancellation;
+- records a terminal FAILED cognition outcome with error code cognition_resource_release_failed;
+- avoids representing the cognition request as completed when resource release failed;
+- includes a focused regression test that simulates a release exception after a successful provider response and asserts that exactly one failed terminal result is journaled.
+
+**Verification status:** source and regression test have been pushed to phase3/closure-evidence. The new focused test and full Windows regression have **not yet been executed** against this follow-up commit. This correction is implementation-present but test-verification-pending; do not count it as a passing test until a real run is recorded.
