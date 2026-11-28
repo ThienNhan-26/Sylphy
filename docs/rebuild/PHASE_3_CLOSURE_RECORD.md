@@ -1,11 +1,12 @@
 # SYLPHY Phase 3 — Closure Evidence Record
 
 **Record date:** 2026-11-27  
+**Owner disposition recorded:** 2026-11-29 — **ACCEPTED WITH RECORDED LIMITATIONS**  
 **Governing roadmap:** `SYLPHY_MASTER_PLAN_FUTURE_HANDOVER_v3.0.md`, Section 9  
 **Execution handover:** `SYLPHY — MASTER HANDOVER & PHASE 3 ROADMAP`, Version 2.0, 2026-11-26  
 **Baseline:** GitHub `main` after Phase 2 closure, merge commit `a33a829690246a3448cddd85c7dc68854e144348`  
 **Local rebuild:** `D:\CWDI\SYLPHY_CWDI\Sylphy-main` (ZIP extraction; no Git history, remote, refs, or reflog)  
-**Status:** IMPLEMENTATION, WINDOWS REGRESSION, LIVE GEMMA CHARACTERIZATION, DAEMON E2E, PROVIDER-OFFLINE, RECONNECT, AND ADAPTER-LEVEL TRUNCATION EVIDENCE RECORDED; LIVE MID-GENERATION INTERRUPTION OUTCOME RECORDED; POST-INTERRUPTION RESTART/RECONNECT E2E RECORDED; OWNER ACCEPTANCE PENDING
+**Status:** PHASE 3 IMPLEMENTATION, WINDOWS REGRESSION, LIVE GEMMA CHARACTERIZATION, DAEMON E2E, FAILURE/INTERRUPTION/RECOVERY EVIDENCE RECORDED; PROJECT OWNER ACCEPTED PHASE 3 WITH RECORDED LIMITATIONS ON 2026-11-29; PR #3 REMAINS OPEN AND UNMERGED
 
 ---
 
@@ -13,9 +14,11 @@
 
 Phase 3 implementation, focused tests, Windows runtime integration evidence, and reliability regression evidence are recorded as passing within the inspected scope.
 
-This record does **not** declare unconditional Phase 3 completion. A 15-request live fixed-model Cognition characterization has now been run on the Owner's Windows host, and its raw responses have been manually reviewed. A separate controlled Windows drill has now demonstrated termination of a live llama.cpp inference after the first token was decoded; the terminal Cognition result was non-evidence and the in-flight registry returned empty (Section 22). The workload completed 15/15 requests, but manual scoring found scope drift in VN-03 and English-only output in all three VN-05 attempts; raw VN-04 JSON also required Pydantic numeric-string coercion. Initial latency/resource observations are recorded, but model-load time and streaming TTFT are not measured and no numeric SLO threshold was defined. Comparative model/provider benchmarking was explicitly excluded by the Project Owner's direction to keep Gemma 4 Artemis and llama.cpp fixed; this is recorded as an owner-directed scope deviation, not as a completed comparison.
+On 2026-11-29, the Project Owner explicitly accepted Phase 3 **with recorded limitations**. The acceptance covers: (1) the raw JSON `confidence` string-to-float coercion caveat; (2) the initial host-specific latency/resource profile without numeric SLO, model-load-time, or streaming TTFT acceptance; and (3) exclusion of comparative model/provider benchmarking under the fixed Gemma 4 Artemis + llama.cpp decision. The Owner also accepted the Vietnamese benchmark category as PASS for the intended Sylphy usage context, since the Owner does not use Vietnamese with Sylphy. All raw observations and bounded verification limits remain documented; acceptance does not convert them into stronger technical claims.
 
-**Recommended disposition:** accept the implementation and regression evidence with recorded limitations, then obtain explicit Project Owner acceptance of the documented deviations and remaining evidence gaps before marking Phase 3 fully closed.
+The evidence includes the 15-request live Cognition characterization, Windows regression, daemon E2E, provider-offline/reconnect, truncation, live mid-generation interruption and subsequent same-daemon recovery (Sections 16–23). Comparative model/provider benchmarking remains an explicitly accepted scope exclusion, not a completed comparison. The ZIP rebuild's provenance limitations remain disclosed in Sections 3 and 8.
+
+**Disposition:** Phase 3 is **OWNER-ACCEPTED WITH RECORDED LIMITATIONS** as of 2026-11-29. PR #3 remains open and unmerged; this record does not itself merge the PR or authorize Phase 4.
 
 ## 2. Owner direction and fixed runtime
 
@@ -164,13 +167,13 @@ After the direct-adapter run finishes, start the Entity daemon with the fixed mo
 | P3-A07 | Authority boundary | Runtime-owned result publication and Brain review; external forged result rejected in runtime test | PASS — test evidence |
 | P3-A08 | Cancellation and cleanup | C1/C3 replay, cancellation terminal receipt, failed-start cleanup, resource release and shutdown-close tests; live mid-generation server termination drill in Section 22 | PASS — Windows lifecycle/cleanup tests, live in-flight interruption terminalization, and subsequent same-daemon recovery after server restart (Sections 22–23) |
 | P3-A09 | Failure/timeout contract | Provider offline/timeout/HTTP, malformed/schema/provenance/truncation, T5/T6, C1/C3, lease-release and cleanup; live offline classification, reconnect, adapter truncation, and mid-generation interruption recorded in Sections 19–22 | PASS for automated and demonstrated live failure cases, including same-daemon restart/reconnect after the Section 22 interruption (Section 23) |
-| P3-A10 | Windows live Gemma integration | 15 direct calls, one real Entity daemon E2E request-to-Brain evidence review, live offline classification, reconnect, fixed-Gemma truncation, and live mid-generation interruption | PASS for demonstrated integration and interruption terminalization; post-interruption reconnect is not yet demonstrated |
+| P3-A10 | Windows live Gemma integration | 15 direct calls, one real Entity daemon E2E request-to-Brain evidence review, live offline classification, reconnect, fixed-Gemma truncation, live mid-generation interruption, and same-daemon post-interruption recovery | PASS within demonstrated scenarios; post-interruption recovery is separately verified in Section 23 |
 | P3-A11 | Runtime configuration record | Gemma 4 Artemis, llama.cpp, endpoint, shared slot and model inheritance inspected in daemon | PASS — see companion configuration record |
-| P3-A12 | Structured output | 15/15 raw responses parse; 15/15 typed adapter results and source-reference gates pass; 3/15 raw `confidence` values are strings coerced to floats by Pydantic | PASS at typed adapter boundary, with raw scalar-type conformance caveat |
-| P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | MEASURED — quality issues recorded; no numeric acceptance threshold was defined |
-| P3-A14 | Resource and latency limits recorded | 15-request profile: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tokens/s, llama RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM minimum 19.06 GiB | MEASURED — initial host profile recorded; load time/TTFT not measured and no SLO threshold defined |
-| P3-A15 | Comparative benchmark | Owner directed that model/provider comparison and further model experimentation stop | OWNER-APPROVED SCOPE EXCLUSION; not a benchmark PASS |
-| P3-A16 | Closure report and Owner acceptance | Closure and failure/timeout records updated; Owner review/acceptance is still outstanding | PENDING |
+| P3-A12 | Structured output | 15/15 raw responses parse; 15/15 typed adapter results and source-reference gates pass; 3/15 raw `confidence` values are strings coerced to floats by Pydantic | **OWNER-ACCEPTED WITH RECORDED CAVEAT** — no strict raw-scalar remediation required for this Phase 3 acceptance |
+| P3-A13 | Vietnamese quality measured | Manual review of 15 responses: task adherence 24/30 (80%), Vietnamese language 24/30 (80%), uncertainty handling 27/30 (90%); VN-05 is English-only in all 3 attempts | **OWNER-ACCEPTED AS PASS** for the intended Sylphy usage context; raw scores and observations remain diagnostic evidence, not blockers |
+| P3-A14 | Resource and latency limits recorded | 15-request profile: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tokens/s, llama RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM minimum 19.06 GiB | **OWNER-ACCEPTED AS INITIAL PROFILE** — no numeric SLO, model-load-time, or TTFT threshold required for this Phase 3 acceptance |
+| P3-A15 | Comparative benchmark | Owner directed that model/provider comparison and further model experimentation stop; fixed Gemma 4 Artemis + llama.cpp retained | **OWNER-ACCEPTED SCOPE EXCLUSION** — not represented as a completed comparative benchmark |
+| P3-A16 | Closure report and Owner acceptance | Owner accepted Phase 3 with recorded limitations on 2026-11-29; this closure record is being updated; PR #3 remains open and unmerged | **OWNER ACCEPTANCE RECORDED** — GitHub merge remains a separate action |
 
 ## 5. Windows regression evidence
 
@@ -245,7 +248,7 @@ The local rebuild was extracted from a ZIP. Its lack of HEAD/remote/reflog is ex
 3. The ZIP archive's exact SHA-256 was not re-verified in this closure review.
 4. Targeted file hashes do not prove the entire rebuild tree matches the baseline plus only intended Phase 3 changes.
 5. The real Entity daemon E2E smoke test passed (Section 18). Live provider-offline classification, reconnect after restart, and adapter-level response truncation passed (Sections 19–21). A controlled live mid-generation interruption passed its terminalization checks (Section 22), and a subsequent same-daemon post-restart recovery request passed (Section 23). Deterministic mocked-adapter and Supervisor failure cases passed, as itemized in the companion contract.
-6. Explicit Project Owner final acceptance is pending.
+6. Project Owner acceptance with recorded limitations was received on 2026-11-29; the ZIP provenance limits in items 3–4 remain explicitly disclosed and are not represented as whole-tree provenance verification.
 
 These gaps are not silently waived by SD-01.
 
@@ -253,9 +256,7 @@ These gaps are not silently waived by SD-01.
 
 **Implementation, follow-up hardening, Windows regression on tested source commit `28061a95c0595c55e0d0029706c9c301dfc19cd2`, live fixed-model characterization, and the demonstrated Windows daemon E2E path: PASS within their recorded scopes.**
 
-**Phase 3 overall: NOT YET CLOSED — fixed-model Vietnamese quality has mixed results; live mid-generation interruption terminalization and subsequent same-daemon server-restart recovery are verified within the Section 22–23 scope; no numeric SLO thresholds, model-load time, or streaming TTFT are established; comparative benchmarking remains an Owner-directed scope exclusion; explicit Owner acceptance remains pending.**
-
-Do not mark Phase 3 unconditionally closed until the Project Owner explicitly accepts this record and the remaining non-waived evidence limitations. This record does not authorize Phase 4.
+**Phase 3 overall: OWNER-ACCEPTED WITH RECORDED LIMITATIONS (2026-11-29).** The Owner accepts the Vietnamese benchmark category as PASS for the intended usage context, accepts the raw `confidence` coercion caveat, accepts the measured initial resource/latency profile without numeric SLO/model-load/TTFT thresholds, and accepts the comparative benchmark as an Owner-directed scope exclusion. Live interruption and recovery claims remain bounded to Sections 22–23. ZIP provenance limits remain disclosed; no whole-tree provenance claim is made. PR #3 remains open and unmerged. This acceptance does not itself merge the PR or authorize Phase 4.
 
 ---
 
@@ -396,7 +397,7 @@ These are sampled peaks/minima, not sustained averages. The script's sampling wi
 3. Entity daemon smoke test complete; see Section 18.
 4. Active-inference interruption is demonstrated in Section 22: the server was terminated after the slot reported `n_decoded=1`; the Cognition request ended `model_offline/transport_error`, was not accepted as evidence, and the inflight registry was empty. Section 23 then verifies server restart and a new accepted Cognition request through the same still-running Entity daemon. Offline classification, the earlier reconnect drill, and adapter-level truncation are recorded in Sections 19–21.
 
-**Status:** Fixed-model live completion, aggregate resource/latency profile, raw response review, manual quality scoring, daemon E2E, offline classification, reconnect, adapter-level truncation, mid-generation interruption terminalization, and post-interruption same-daemon recovery are RECORDED. Explicit Owner acceptance remains PENDING.
+**Status:** Fixed-model live completion, aggregate resource/latency profile, raw response review, manual quality scoring, daemon E2E, offline classification, reconnect, adapter-level truncation, mid-generation interruption terminalization, and post-interruption same-daemon recovery are RECORDED. Owner acceptance with recorded limitations: RECEIVED 2026-11-29.
 
 
 ## 17. Live Gemma 4 Cognition benchmark — raw response review (2026-11-29)
@@ -463,12 +464,12 @@ No model-load duration or streaming time-to-first-token was captured. The adapte
 
 - Live Gemma adapter completion: **PASS (15/15)**.
 - Typed response/provenance gate: **PASS (15/15)**, with the VN-04 raw numeric-string coercion caveat.
-- Vietnamese task quality: **MEASURED; mixed result**. VN-05 English-only behavior and VN-03 scope drift are concrete improvement targets.
-- Initial host latency/resource profile: **RECORDED**, with no numeric performance threshold defined.
+- Vietnamese task quality: **OWNER-ACCEPTED AS PASS** for the intended Sylphy usage context; VN-05 English-only behavior and VN-03 scope drift remain recorded as observations, not blockers.
+- Initial host latency/resource profile: **OWNER-ACCEPTED** as a characterization profile; no numeric performance threshold, model-load-time, or streaming TTFT target is imposed for this Phase 3 acceptance.
 - Full Entity daemon request-to-Brain receipt integration: **PASS for the one synthetic Windows probe recorded in Section 18**.
 - Live provider-offline classification, reconnect and adapter-level truncation: **PASS** (Sections 19–21).
-- Live mid-generation interruption terminalization: **PASS** after `n_decoded=1`; post-interruption reconnect after this exact event: **NOT YET VERIFIED** (Section 22).
-- Explicit Project Owner acceptance: **PENDING**.
+- Live mid-generation interruption terminalization: **PASS** after `n_decoded=1`; post-interruption reconnect and a new accepted request through the same daemon: **PASS** (Sections 22–23).
+- Explicit Project Owner acceptance: **RECEIVED 2026-11-29 — ACCEPTED WITH RECORDED LIMITATIONS**.
 
 The raw JSON was inspected from the conversation attachment and hashed above; it has not been copied into the public repository. The closure record retains its aggregate and manual evaluation for PR review.
 
@@ -685,7 +686,7 @@ The server's `/v1/models` endpoint returned the expected Gemma model. The Entity
 
 ## 24. Final Phase 3 Owner acceptance gate — final review (2026-11-29)
 
-**Disposition: TECHNICAL EVIDENCE RECORDED; OWNER SIGN-OFF PENDING.** This section maps the Phase 3 deliverables and Exit Gate in the governing Master Plan and the Phase 3 acceptance/handback requirements in the Version 2.0 handover. It deliberately does not convert an Owner-directed scope deviation or a measured-but-mixed result into an unconditional PASS.
+**Disposition: OWNER ACCEPTED WITH RECORDED LIMITATIONS (2026-11-29).** This section maps the Phase 3 deliverables and Exit Gate in the governing Master Plan and the Phase 3 acceptance/handback requirements in the Version 2.0 handover. It distinguishes technical evidence from Owner-approved scope/acceptance decisions; it does not convert bounded tests into universal reliability guarantees.
 
 ### 24.1 Deliverable and exit-gate reconciliation
 
@@ -695,14 +696,14 @@ The server's `/v1/models` endpoint returned the expected Gemma model. The Entity
 | Provider adapter, if needed | LlamaCppCognition; focused Cognition tests and live fixed-Gemma direct-adapter/daemon scenarios | **IMPLEMENTED + TEST/RUNTIME-VERIFIED within recorded scenarios** | Accept recorded verification boundaries; no claim of universal OpenAI-compatible parity |
 | Model/runtime configuration record | Companion PHASE_3_RUNTIME_CONFIGURATION.md; fixed Gemma 4 Artemis + llama.cpp endpoint and shared semaphore; Ollama explicit legacy-only | **RECORDED / OWNER-DIRECTED** | Confirm the fixed-model/provider decision remains the intended Phase 3 disposition |
 | Benchmark procedure and raw results | Section 3.2 procedure; 15 sequential synthetic requests; raw JSON hash and manual rubric/results in Sections 16–17 | **RUNTIME-VERIFIED / RECORDED** | Accept single-model characterization as the scoped benchmark evidence |
-| Comparative benchmark report | No model/provider comparison was run; the Owner-directed fixed Gemma 4 Artemis + llama.cpp decision was preserved | **OWNER-DIRECTED SCOPE DEVIATION — NOT A COMPARATIVE PASS** | Explicitly acknowledge that cross-model/provider comparison is waived from this Phase 3 closure |
+| Comparative benchmark report | No model/provider comparison was run; the Owner-directed fixed Gemma 4 Artemis + llama.cpp decision was preserved | **OWNER-ACCEPTED SCOPE EXCLUSION** | Owner accepted exclusion on 2026-11-29; no comparative model/provider benchmark is claimed |
 | Failure/timeout contract | Companion contract plus unit/runtime regression; live offline classification, reconnect, adapter truncation, mid-generation process termination, and same-daemon post-interruption recovery in Sections 19–23 | **TEST-VERIFIED + RUNTIME-VERIFIED within stated scenarios** | Accept that this is bounded scenario evidence, not a repeated-crash/soak guarantee |
 | Focused tests and regression | Windows run 46171991157: focused lifecycle 12, Cognition 42, Entity Runtime 122; full suite 440 passed; compileall passed | **TEST-VERIFIED on source commit 28061a95c0595c55e0d0029706c9c301dfc19cd2** | Accept code-test provenance described in §24.2 |
-| Structured output | 15/15 JSON parses and typed adapter results; 12/15 strict raw numeric scalar typing because Pydantic coerced three string values "1.0" | **MEASURED; RAW-TYPE CAVEAT RECORDED** | Accept the typed-boundary result with caveat, or request stricter raw-type behavior |
-| Vietnamese Cognition quality | Manual review: task adherence 24/30 (80%); Vietnamese language 24/30 (80%); uncertainty 27/30 (90%); VN-03 scope drift and VN-05 English-only behavior recorded | **MEASURED — MIXED, NOT AN UNQUALIFIED QUALITY PASS** | Accept quality as measured with known issues, or keep Phase 3 open for remediation/threshold definition |
-| Resource and latency | Fixed-host profile in Sections 16–17 and runtime config: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tok/s, RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM min 19.06 GiB | **MEASURED / RECORDED — NOT ACCEPTED AGAINST NUMERIC SLOs** | Accept as initial host-specific profile, or define SLO and request additional measurement; model-load time and streaming TTFT were not measured |
+| Structured output | 15/15 JSON parses and typed adapter results; 12/15 strict raw numeric scalar typing because Pydantic coerced three string values "1.0" | **OWNER-ACCEPTED WITH RAW-TYPE CAVEAT** | Accepted by Owner on 2026-11-29; no strict raw-type remediation required for this Phase 3 disposition |
+| Vietnamese Cognition quality | Manual review: task adherence 24/30 (80%); Vietnamese language 24/30 (80%); uncertainty 27/30 (90%); VN-03 scope drift and VN-05 English-only behavior recorded | **OWNER-ACCEPTED AS PASS FOR INTENDED USAGE** | Owner confirmed Vietnamese is not the interaction language used with Sylphy; retain observed sample results for transparency, but no Vietnamese-quality remediation is required for Phase 3 acceptance |
+| Resource and latency | Fixed-host profile in Sections 16–17 and runtime config: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tok/s, RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM min 19.06 GiB | **OWNER-ACCEPTED AS INITIAL HOST PROFILE** | Owner accepts this characterization without numeric SLO, model-load-time, or streaming TTFT thresholds for Phase 3 |
 | Provider switching configuration-only / no Brain changes | Architecture map, daemon configuration wiring, provider-neutral Cognition boundary and tests | **CODE/TEST-VERIFIED within the implemented adapter path** | Accept recorded scope; no inference that every possible provider was tested |
-| Project Owner review and acceptance | Closure record, failure contract, runtime config and PR #3 updated; PR has no submitted review approval | **PENDING** | Explicit Owner sign-off required before closure and merge |
+| Project Owner review and acceptance | Owner explicitly accepted Phase 3 with recorded limitations in the conversation on 2026-11-29; GitHub PR review submission has not been filed and PR #3 remains unmerged | **OWNER ACCEPTANCE RECEIVED** | This records project disposition; PR merge remains separate and has not been performed |
 
 ### 24.2 Current GitHub and regression provenance
 
@@ -712,11 +713,16 @@ The server's `/v1/models` endpoint returned the expected Gemma model. The Entity
 - A direct compare from that tested source commit to the current PR head shows no source or test file changes after the passing run: only the three Phase 3 documentation files changed and the temporary branch-only workflow file was removed. The latest documentation-only head has no associated workflow run/status of its own; therefore the claim is that the code tree remains identical to the tested snapshot, not that the exact documentation head was re-run through CI.
 - PR review submissions: none recorded at the time of this audit. PR remains open and unmerged.
 
-### 24.3 Owner sign-off choices
+### 24.3 Owner sign-off — received 2026-11-29
 
-The technical record is ready for Owner review, but the following decision cannot be made by the implementer or assistant:
+The Project Owner explicitly accepted all three decision items raised for final disposition:
 
-1. **Accept Phase 3 with recorded limitations:** acknowledge the Owner-directed exclusion of comparative benchmarking; accept the measured-but-mixed Vietnamese quality; accept the initial resource/latency profile without numeric SLO, model-load-time, or TTFT acceptance; and accept the bounded failure/recovery evidence in Sections 19–23.
-2. **Keep Phase 3 open for remediation:** specify which measured Vietnamese-quality issue, raw structured-output typing caveat, or resource/latency target must be improved or quantified before acceptance.
+1. **Structured output:** accept the Pydantic coercion of raw string `"1.0"` to float as a documented caveat; no strict raw-scalar remediation is required for this Phase 3 acceptance.
+2. **Performance evidence:** accept the current host-specific latency/resource profile as the Phase 3 characterization; no numeric SLO, model-load-time, or streaming TTFT threshold is required for this acceptance.
+3. **Comparative benchmark:** accept exclusion of cross-model/provider comparison because Gemma 4 Artemis + llama.cpp are fixed Owner decisions; the record continues to classify this as a scope exclusion, not a completed comparative benchmark.
 
-**No Owner decision is inferred from the existence of this checklist.** Until an explicit acceptance is recorded, Phase 3 remains **NOT YET CLOSED**, PR #3 remains unmerged, and no Phase 4 work is authorized by this record.
+The Owner separately accepted the Vietnamese benchmark category as PASS for the intended usage context, confirming that Vietnamese is not used for interaction with Sylphy. The measured scores and VN-03/VN-05 observations remain in the record for transparency, but they are not Phase 3 blockers.
+
+**Disposition:** **PHASE 3 ACCEPTED WITH RECORDED LIMITATIONS** on 2026-11-29. The ZIP rebuild/hash and whole-tree provenance limitations remain disclosed in Sections 3 and 8; this acceptance does not assert that those provenance checks were performed. The bounded nature of live interruption/recovery evidence remains as stated in Sections 22–23.
+
+PR #3 remains open and unmerged. No merge action has been taken. This Owner acceptance record does not itself authorize Phase 4; no Phase 4 work is included here.
