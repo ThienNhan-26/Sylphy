@@ -25,6 +25,7 @@
 | Output truncation | Identified in the Phase 3 handover contract; no complete live truncation acceptance result supplied here | Partially evidenced / not fully verified |
 | Model server restart / inference interruption | Identified in the handover failure contract; no exhaustive restart/interruption acceptance matrix supplied here | Partially evidenced / not fully verified |
 | Resource unavailable | Resource-busy path is covered in P3-4 reliability tests | Test evidence reported |
+| Resource lease release failure | Cognition result is recorded as FAILED with error code `cognition_resource_release_failed`; successful provider output is not accepted as completed when lease release fails | Regression test added; execution pending |
 | Startup failure | Cleanup path closes Conversation runtime and guards cognition cleanup | Focused startup cleanup tests/reports |
 | Cognition close failure | Supervisor logs failure, withholds clean-shutdown marker, transitions to ERROR, and completes terminal cleanup | `test_shutdown_failure.py` supplied and inspected |
 | Repeated Cognition close | `LlamaCppCognition.close()` returns immediately after `_closed` is set | Source inspected |
