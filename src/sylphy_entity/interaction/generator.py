@@ -89,6 +89,7 @@ class LlamaCppConversationGenerator(ConversationGenerator):
         base_url: str = "http://127.0.0.1:9931",
         client: httpx.AsyncClient | None = None,
         thinking_enabled: bool = True,
+        slot: asyncio.Semaphore | None = None,
     ):
         parsed = urlsplit(base_url)
         if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost", "::1"} or parsed.path not in {"", "/"} or parsed.username or parsed.password or parsed.query or parsed.fragment:
@@ -101,7 +102,9 @@ class LlamaCppConversationGenerator(ConversationGenerator):
         self._client = client or httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=5.0), limits=httpx.Limits(max_connections=1, max_keepalive_connections=1))
         self._owns_client = client is None
         self._thinking_enabled = thinking_enabled
-        self._slot = asyncio.Semaphore(1)
+        # Conversation and Cognition share the same local llama.cpp process;
+        # allow the daemon to inject its single exclusive inference slot.
+        self._slot = slot if slot is not None else asyncio.Semaphore(1)
         self._closed = False
 
     async def generate(self, *, messages: tuple[ConversationTurn, ...], timeout_seconds: float = 90.0) -> str:
