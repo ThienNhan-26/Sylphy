@@ -271,12 +271,19 @@ class EntitySupervisor:
             except BaseException:
                 self._api_task.cancel()
                 await asyncio.gather(self._api_task, return_exceptions=True)
+        try:
+            await self._conversation.stop()
+        except Exception:
+            logger.exception("Could not stop Conversation Runtime after startup failure")
         if self._filesystem_adapter is not None:
             try:
                 await self._filesystem_adapter.stop()
             except Exception:
                 logger.exception("Could not stop filesystem adapter after startup failure")
-        await self._stop_cognition_tasks()
+        try:
+            await self._stop_cognition_tasks()
+        except Exception:
+            logger.exception("Could not stop cognition capability after startup failure")
         try:
             await self._event_loop.stop()
         except Exception:
