@@ -681,3 +681,42 @@ The Owner restarted the same fixed Gemma 4 llama.cpp server on `127.0.0.1:9931` 
 The server's `/v1/models` endpoint returned the expected Gemma model. The Entity health check returned `lifecycle=running`, and the pre-probe Cognition status was idle. After the new synthetic probe, the same Entity daemon completed and reviewed the new Cognition request successfully. This is positive evidence that the daemon/provider path recovered after the Section 22 server-process interruption without restarting Entity.
 
 **Verification boundary:** this is a single successful post-interruption request on the same daemon and fixed model. It verifies server restart plus subsequent Cognition use, but does not establish repeated crash/restart reliability, automatic retry of the interrupted request, replay of the interrupted model output, long-duration soak behavior, or recovery under concurrent workload. The interrupted request itself remains a terminal non-evidence result; the new request is a separate recovery probe.
+
+
+## 24. Final Phase 3 Owner acceptance gate — final review (2026-11-29)
+
+**Disposition: TECHNICAL EVIDENCE RECORDED; OWNER SIGN-OFF PENDING.** This section maps the Phase 3 deliverables and Exit Gate in the governing Master Plan and the Phase 3 acceptance/handback requirements in the Version 2.0 handover. It deliberately does not convert an Owner-directed scope deviation or a measured-but-mixed result into an unconditional PASS.
+
+### 24.1 Deliverable and exit-gate reconciliation
+
+| Master Plan deliverable / exit condition | Evidence in this branch | Final evidence classification | Owner decision still needed |
+|---|---|---|---|
+| Cognition provider architecture map | Section 3.1 documents daemon → shared inference semaphore → EntitySupervisor → LlamaCppCognition → typed outcome → Brain review; provider inventory and authority boundary recorded | **RECORDED**; code path and contracts inspected | None for documentation completeness; review remains part of overall sign-off |
+| Provider adapter, if needed | LlamaCppCognition; focused Cognition tests and live fixed-Gemma direct-adapter/daemon scenarios | **IMPLEMENTED + TEST/RUNTIME-VERIFIED within recorded scenarios** | Accept recorded verification boundaries; no claim of universal OpenAI-compatible parity |
+| Model/runtime configuration record | Companion PHASE_3_RUNTIME_CONFIGURATION.md; fixed Gemma 4 Artemis + llama.cpp endpoint and shared semaphore; Ollama explicit legacy-only | **RECORDED / OWNER-DIRECTED** | Confirm the fixed-model/provider decision remains the intended Phase 3 disposition |
+| Benchmark procedure and raw results | Section 3.2 procedure; 15 sequential synthetic requests; raw JSON hash and manual rubric/results in Sections 16–17 | **RUNTIME-VERIFIED / RECORDED** | Accept single-model characterization as the scoped benchmark evidence |
+| Comparative benchmark report | No model/provider comparison was run; the Owner-directed fixed Gemma 4 Artemis + llama.cpp decision was preserved | **OWNER-DIRECTED SCOPE DEVIATION — NOT A COMPARATIVE PASS** | Explicitly acknowledge that cross-model/provider comparison is waived from this Phase 3 closure |
+| Failure/timeout contract | Companion contract plus unit/runtime regression; live offline classification, reconnect, adapter truncation, mid-generation process termination, and same-daemon post-interruption recovery in Sections 19–23 | **TEST-VERIFIED + RUNTIME-VERIFIED within stated scenarios** | Accept that this is bounded scenario evidence, not a repeated-crash/soak guarantee |
+| Focused tests and regression | Windows run 46171991157: focused lifecycle 12, Cognition 42, Entity Runtime 122; full suite 440 passed; compileall passed | **TEST-VERIFIED on source commit 28061a95c0595c55e0d0029706c9c301dfc19cd2** | Accept code-test provenance described in §24.2 |
+| Structured output | 15/15 JSON parses and typed adapter results; 12/15 strict raw numeric scalar typing because Pydantic coerced three string values "1.0" | **MEASURED; RAW-TYPE CAVEAT RECORDED** | Accept the typed-boundary result with caveat, or request stricter raw-type behavior |
+| Vietnamese Cognition quality | Manual review: task adherence 24/30 (80%); Vietnamese language 24/30 (80%); uncertainty 27/30 (90%); VN-03 scope drift and VN-05 English-only behavior recorded | **MEASURED — MIXED, NOT AN UNQUALIFIED QUALITY PASS** | Accept quality as measured with known issues, or keep Phase 3 open for remediation/threshold definition |
+| Resource and latency | Fixed-host profile in Sections 16–17 and runtime config: median 17.010 s, p95 18.510 s, aggregate 23.898 completion tok/s, RSS peak 2.11 GiB, CPU peak 604.6%, GPU peak 96%, VRAM peak 1,725/4,096 MiB, available RAM min 19.06 GiB | **MEASURED / RECORDED — NOT ACCEPTED AGAINST NUMERIC SLOs** | Accept as initial host-specific profile, or define SLO and request additional measurement; model-load time and streaming TTFT were not measured |
+| Provider switching configuration-only / no Brain changes | Architecture map, daemon configuration wiring, provider-neutral Cognition boundary and tests | **CODE/TEST-VERIFIED within the implemented adapter path** | Accept recorded scope; no inference that every possible provider was tested |
+| Project Owner review and acceptance | Closure record, failure contract, runtime config and PR #3 updated; PR has no submitted review approval | **PENDING** | Explicit Owner sign-off required before closure and merge |
+
+### 24.2 Current GitHub and regression provenance
+
+- PR: [Phase 3 PR #3](https://github.com/ThienNhan-26/Sylphy/pull/3), base main, head branch phase3/closure-evidence.
+- Latest audited head at this review: 78ca533d0054a81fe6d35d29bba7241151c3997d; PR is open and mergeable, but not merged.
+- The last full Windows source regression is run 46171991157, tested source commit 28061a95c0595c55e0d0029706c9c301dfc19cd2, with 440 passed and compileall PASS. The evidence artifact phase3-windows-evidence-46171991157 remains available; SHA-256 ca9647c8445a6c1ced583eaf6f734a9947a14e1ed6a150e1bf72aeca1c91d5b5, recorded expiry 2026-12-12.
+- A direct compare from that tested source commit to the current PR head shows no source or test file changes after the passing run: only the three Phase 3 documentation files changed and the temporary branch-only workflow file was removed. The latest documentation-only head has no associated workflow run/status of its own; therefore the claim is that the code tree remains identical to the tested snapshot, not that the exact documentation head was re-run through CI.
+- PR review submissions: none recorded at the time of this audit. PR remains open and unmerged.
+
+### 24.3 Owner sign-off choices
+
+The technical record is ready for Owner review, but the following decision cannot be made by the implementer or assistant:
+
+1. **Accept Phase 3 with recorded limitations:** acknowledge the Owner-directed exclusion of comparative benchmarking; accept the measured-but-mixed Vietnamese quality; accept the initial resource/latency profile without numeric SLO, model-load-time, or TTFT acceptance; and accept the bounded failure/recovery evidence in Sections 19–23.
+2. **Keep Phase 3 open for remediation:** specify which measured Vietnamese-quality issue, raw structured-output typing caveat, or resource/latency target must be improved or quantified before acceptance.
+
+**No Owner decision is inferred from the existence of this checklist.** Until an explicit acceptance is recorded, Phase 3 remains **NOT YET CLOSED**, PR #3 remains unmerged, and no Phase 4 work is authorized by this record.
