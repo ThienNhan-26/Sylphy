@@ -52,6 +52,51 @@ Targeted Git blob comparisons against the Phase 2 baseline produced:
 
 These are targeted comparisons only. They do not establish byte-for-byte identity of the entire local source tree or prove the exact ZIP archive hash.
 
+
+### 3.1 P3-0 Cognition architecture map and P3-1 contract audit
+
+```text
+daemon.py
+  ├─ fixed Conversation model: Gemma 4 Artemis
+  ├─ default Cognition provider: llama.cpp
+  └─ one shared inference semaphore (Conversation + Cognition)
+           |
+           v
+EntitySupervisor
+  ├─ eligibility / freshness / deduplication gates
+  ├─ append cognition.requested to EventStore
+  ├─ acquire exclusive llm:local:<model> lease
+  └─ CognitionInterface.execute(request)
+           |
+           v
+LlamaCppCognition
+  ├─ POST http://127.0.0.1:9931/v1/chat/completions
+  ├─ JSON output mode; thinking disabled; no tools
+  ├─ parse response and validate CognitionPayload
+  └─ validate all evidence refs against request.source_refs
+           |
+           v
+CognitionOutcome
+           |
+           v
+EntitySupervisor -> durable cognition.result -> EventLoop
+           |
+           v
+Pure Brain review -> CognitionReceipt -> persisted BrainState
+```
+
+Provider inventory: `LlamaCppCognition` is the default runtime path and inherits the authoritative Conversation model. `OllamaCognition` remains explicit legacy compatibility only; it is not the default and is not an automatic fallback.
+
+Contract audit:
+- Provider-neutral boundary: `CognitionInterface.execute(CognitionRequest) -> CognitionOutcome`; Brain receives typed feedback and does not import a provider or model name.
+- Request: frozen typed contract; operation enum; bounded JSON context (32 KiB); up to 32 unique source refs; output limit 32–1024 tokens; timeout up to 180 seconds.
+- Output: frozen `CognitionPayload`; unknown fields rejected; summary/findings/proposals are validated; non-empty claims require allowed evidence refs.
+- Failure: adapter maps transport, timeout, cancellation, HTTP, malformed JSON, schema and provenance failures to explicit statuses/error codes.
+- Authority: Cognition outputs are proposals/evidence only; Brain review does not grant permissions or create executable Intents.
+- Resource control: Entity Runtime acquires an exclusive model-scoped lease; the daemon shares one semaphore with Conversation to avoid concurrent overcommit of the same llama.cpp server.
+
+Evidence boundary: this map is based on the Phase 3 branch source and tests inspected. It does not itself prove live model quality or resource measurements; those remain separately classified in P3-A13/P3-A14.
+
 ## 4. Acceptance evidence matrix
 
 | ID | Requirement / area | Evidence | Assessment |
